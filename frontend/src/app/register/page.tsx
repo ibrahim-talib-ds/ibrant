@@ -24,11 +24,14 @@ export default function RegisterPage() {
     setError(null);
 
     try {
+      const normalizedEmail = email.trim().toLowerCase();
+      const normalizedName = name.trim();
+
       // 1. Register
       const regRes = await fetch(`${API_BASE}/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ full_name: name, email: email.trim(), password }),
+        body: JSON.stringify({ full_name: normalizedName, email: normalizedEmail, password }),
       });
 
       if (!regRes.ok) {
@@ -40,7 +43,7 @@ export default function RegisterPage() {
       const loginRes = await fetch(`${API_BASE}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: normalizedEmail, password }),
       });
 
       if (!loginRes.ok) throw new Error("Account created, but auto-login failed. Please log in manually.");
@@ -70,7 +73,7 @@ export default function RegisterPage() {
           </div>
 
           {error && (
-            <div className="mb-6 p-3 rounded-lg border border-[#F05D70]/30 bg-[#F05D70]/10 text-sm text-[#F05D70] text-center">
+            <div role="alert" aria-live="polite" className="mb-6 p-3 rounded-lg border border-[#F05D70]/30 bg-[#F05D70]/10 text-sm text-[#F05D70] text-center">
               {error}
             </div>
           )}
@@ -92,11 +95,14 @@ export default function RegisterPage() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-[#B7BDD0] mb-1.5">Full Name</label>
+              <label htmlFor="register-name" className="block text-sm font-medium text-[#B7BDD0] mb-1.5">Full Name</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7A8199]" size={18} />
                 <input
+                  id="register-name"
                   type="text"
+                  autoComplete="name"
+                  maxLength={120}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -107,11 +113,14 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#B7BDD0] mb-1.5">Email</label>
+              <label htmlFor="register-email" className="block text-sm font-medium text-[#B7BDD0] mb-1.5">Email</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7A8199]" size={18} />
                 <input
+                  id="register-email"
                   type="email"
+                  autoComplete="email"
+                  inputMode="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -122,11 +131,15 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#B7BDD0] mb-1.5">Password</label>
+              <label htmlFor="register-password" className="block text-sm font-medium text-[#B7BDD0] mb-1.5">Password</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7A8199]" size={18} />
                 <input
+                  id="register-password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  minLength={8}
+                  maxLength={128}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -135,6 +148,8 @@ export default function RegisterPage() {
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7A8199] hover:text-white transition"
                 >

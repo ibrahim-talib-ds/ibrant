@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, CheckCircle2, Circle, Award } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 import Link from "next/link";
 
@@ -49,7 +49,7 @@ export function MarkCompleteButton({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(
+      const res = await fetchWithAuth(
         `${API_BASE}/courses/${courseSlug}/lessons/${lessonId}/complete`,
         {
           method: "POST",

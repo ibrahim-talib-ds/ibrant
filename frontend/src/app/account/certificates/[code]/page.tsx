@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Printer, Loader2 } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 
 interface CertDetail {
@@ -17,7 +17,7 @@ interface CertDetail {
 export default function CertificateViewPage() {
   const { code } = useParams();
   const router = useRouter();
-  const { token, user } = useAuth();
+  const { token } = useAuth();
   const [cert, setCert] = useState<CertDetail | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -25,7 +25,7 @@ export default function CertificateViewPage() {
     if (!token) return;
     (async () => {
       try {
-        const res = await fetch(`${API_BASE}/certificates/${code}`, {
+        const res = await fetchWithAuth(`${API_BASE}/certificates/${code}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.ok) {

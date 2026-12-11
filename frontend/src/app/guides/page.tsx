@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, Braces, Database, Server } from "lucide-react";
+import { ArrowUpRight, Braces, Database, Server } from "lucide-react";
 import { PublicInfoPage } from "@/components/layout/PublicInfoPage";
 
 const guides = [

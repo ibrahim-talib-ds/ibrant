@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 // app/admin/page.tsx - ibrant Admin Dashboard (v10.1)
 //
 // ONE-FILE redesign: replaces only this page in your project. The admin shell
@@ -781,15 +783,16 @@ function TopCourses({ courses, state, onRetry }: { courses: CourseRow[] | null; 
               className="group rounded-xl border border-white/5 bg-white/[0.03] p-3 transition hover:border-[#7559E8]/40 hover:bg-[#7559E8]/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7559E8]"
             >
               <div className="relative flex h-28 items-center justify-center overflow-hidden rounded-xl border border-white/5 bg-gradient-to-br from-[#1B2347] to-[#10162E]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={c.cover_image_url || undefined}
-                  alt=""
-                  className="h-full w-full object-contain p-2"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).style.display = "none";
-                  }}
-                />
+                {c.cover_image_url && (
+                  <Image
+                    src={c.cover_image_url}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
+                    className="object-contain p-2"
+                    onError={(e) => { e.currentTarget.style.opacity = "0"; }}
+                  />
+                )}
                 {!c.cover_image_url && <span className="font-display text-4xl font-extrabold text-[#A78BFA]/60">{initial}</span>}
                 <span className={`absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold ${RANK_STYLES[i] ?? "bg-white/10 text-white"}`}>
                   {i + 1}

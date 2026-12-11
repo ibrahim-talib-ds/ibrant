@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { X, Loader2, Check, MessageSquare } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 
 interface Props {
@@ -32,7 +32,7 @@ export function ContactSellerModal({ productId, sellerId, sellerName, open, onCl
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/messages`, {
+      const res = await fetchWithAuth(`${API_BASE}/messages`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Loader2, ArrowRight, Sparkles, Star } from "lucide-react";
@@ -88,7 +90,7 @@ export function ProjectsSection() {
                 {/* Cover */}
                 <div className="aspect-[16/10] bg-gradient-to-br from-bg-surface to-bg-deep relative overflow-hidden">
                   {p.cover_image_url ? (
-                    <img src={p.cover_image_url} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                    <Image src={p.cover_image_url} alt={p.title} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover group-hover:scale-105 transition duration-500" />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center">
                       <span className="text-6xl font-extrabold text-[#7559E8]/30 group-hover:text-[#7559E8]/50 transition duration-500">

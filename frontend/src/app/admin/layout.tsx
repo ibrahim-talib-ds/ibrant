@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { AppShell } from "@/components/navigation/AppShell";
 import { Loader2 } from "lucide-react";
@@ -18,16 +18,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useScrollKeeper();
   const { user, isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!isLoading) {
-      if (!isAuthenticated) router.replace("/login?return=/admin");
+      if (!isAuthenticated) router.replace(`/login?return=${encodeURIComponent(pathname || "/admin")}`);
       else {
         const isAdmin = user?.roles?.some(isAdminRole);
         if (!isAdmin) router.replace("/account");
       }
     }
-  }, [isLoading, isAuthenticated, user, router]);
+  }, [isLoading, isAuthenticated, pathname, user, router]);
 
   if (isLoading)
     return (

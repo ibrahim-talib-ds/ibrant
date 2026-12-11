@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, CircleHelp, Code2, Lightbulb, Play, RotateCcw } from "lucide-react";
+import { CheckCircle2, Lightbulb } from "lucide-react";
 import { CodeBlock } from "@/components/courses/CodeBlock";
 import { PracticeInPlaygroundButton } from "@/components/courses/PracticeInPlaygroundButton";
 

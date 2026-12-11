@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, PlayCircle, GraduationCap, FileDown, File, ExternalLink, Link2 } from "lucide-react";
@@ -6,7 +7,7 @@ import CourseAbout from "@/components/courses/CourseAbout";
 import { cookies } from "next/headers";
 import { getCourseLevelLabel } from "@/lib/courses/course-level";
 
-import { API_BASE } from "@/lib/api/client";
+import { API_BASE, PUBLIC_COURSES_API_BASE } from "@/lib/api/client";
 export const dynamic = "force-dynamic";
 
 interface PageProps {
@@ -101,7 +102,7 @@ async function fetchEnrollmentProgress(slug: string): Promise<MyCourseProgress |
 
 async function fetchCourse(slug: string): Promise<CourseDetail | null> {
   try {
-    const res = await fetch(`${API_BASE}/courses/${slug}`, { cache: "no-store" });
+    const res = await fetch(`${PUBLIC_COURSES_API_BASE}/courses/${slug}`, { cache: "no-store" });
     if (!res.ok) return null;
     return await res.json();
   } catch {
@@ -164,10 +165,13 @@ export default async function CourseDetailPage({ params }: PageProps) {
                 <div className="absolute inset-0 bg-grid" />
               </div>
               {(course.cover_image_url || course.thumbnail_url) ? (
-                <img 
-                  src={course.cover_image_url || course.thumbnail_url || undefined}
-                  alt={course.title} 
-                  className="relative max-w-md max-h-full object-contain p-6" 
+                <Image
+                  src={course.cover_image_url || course.thumbnail_url || ""}
+                  alt={course.title}
+                  width={640}
+                  height={360}
+                  sizes="(min-width: 1024px) 640px, 100vw"
+                  className="relative max-h-full max-w-md object-contain p-6"
                 />
               ) : (
                 <span className="relative text-[12rem] font-extrabold text-[#7559E8]/20 group-hover:text-[#7559E8]/30 transition-colors duration-500">

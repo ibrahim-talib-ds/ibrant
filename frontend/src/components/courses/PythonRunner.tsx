@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Play, Loader2, AlertCircle, CheckCircle2, XCircle } from "lucide-react";
+import { Play, Loader2, CheckCircle2, XCircle } from "lucide-react";
 
 interface Props {
   initialCode: string;
@@ -9,7 +9,7 @@ interface Props {
 }
 
 export function PythonRunner({ initialCode, onSuccess }: Props) {
-  const [code, setCode] = useState(initialCode);
+  const [code] = useState(initialCode);
   const [output, setOutput] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);

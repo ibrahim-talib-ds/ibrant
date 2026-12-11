@@ -123,7 +123,7 @@ def _provider_config() -> tuple[str, str, str, bool]:
     normalized_base_url = base_url.rstrip("/")
     hostname = (urlparse(normalized_base_url).hostname or "").lower()
     if getattr(settings, "AI_FREE_MODELS_ONLY", False) and not _is_verified_free_endpoint(normalized_base_url, model):
-        raise HTTPException(status_code=503, detail="Strict free-only mode rejected this provider/model because it is not on ZORVI's verified free-model allowlist.")
+        raise HTTPException(status_code=503, detail="Strict free-only mode rejected this provider/model because it is not on ibrant's verified free-model allowlist.")
     # Keep OpenRouter strictly on explicitly free model IDs. This prevents an
     # accidental model-name edit from routing ZORVI requests to paid models.
     if urlparse(normalized_base_url).hostname == "openrouter.ai":
@@ -793,7 +793,7 @@ async def _ask_model_single_provider(
                 "OpenRouter exhausted free-model routing (error_type=%s, provider_code=%s, retry_after=%s, rate_limit_remaining=%s)",
                 error_type, provider_code, retry_after, limit_remaining,
             )
-            detail = "All configured free OpenRouter model providers are temporarily unavailable or rate-limited. ZORVI tried its free-model fallback chain; no paid model was used. Retry shortly."
+            detail = "All configured free OpenRouter model providers are temporarily unavailable or rate-limited. ibrant tried its free-model fallback chain; no paid model was used. Retry shortly."
             if limit_remaining == "0":
                 detail = "The OpenRouter free-model daily request limit is exhausted. No paid model was used. Your project and completed steps are saved; retry after the daily limit resets."
             elif retry_after:

@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Loader2, ArrowLeft, Plus, Edit3, Trash2, Eye, EyeOff, BookOpen, Search, Filter,
+  Loader2, ArrowLeft, Plus, Edit3, Trash2, Eye, EyeOff, BookOpen, Search,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { fetchWithAuth } from "@/lib/auth/AuthContext";
@@ -70,7 +70,7 @@ export default function AdminCoursesPage() {
     }
   }, [authLoading, isAuthenticated, router]);
 
-  const loadCourses = async () => {
+  const loadCourses = useCallback(async () => {
     if (!token) return;
     setLoading(true);
     setError(null);
@@ -86,11 +86,11 @@ export default function AdminCoursesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
-    if (token) loadCourses();
-  }, [token]);
+    if (token) void loadCourses();
+  }, [token, loadCourses]);
 
   const togglePublish = async (course: Course) => {
     if (!token) return;

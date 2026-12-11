@@ -1,4 +1,4 @@
-"""ZORVI — password hashing (Argon2id) and JWT signing/verification."""
+"""ibrant password hashing (Argon2id) and JWT signing/verification."""
 import secrets
 from datetime import datetime, timedelta, timezone
 from uuid import UUID

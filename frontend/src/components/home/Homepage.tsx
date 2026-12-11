@@ -7,7 +7,6 @@ import {
   Compass, GraduationCap, Layers3, Lightbulb, PackageOpen, ShieldCheck,
   Sparkles, Workflow, WandSparkles, MonitorPlay,
 } from "lucide-react";
-import { API_BASE } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { TechnologyLogo } from "@/components/courses/TechnologyLogo";
 
@@ -71,13 +70,21 @@ export function Homepage() {
     const controller = new AbortController();
     async function load() {
       try {
-        const response = await fetch(API_BASE + "/courses?limit=6", { headers: { Accept: "application/json" }, cache: "no-store", signal: controller.signal });
+        const response = await fetch("/api/public-courses", { headers: { Accept: "application/json" }, cache: "no-store", signal: controller.signal });
         if (!response.ok) throw new Error("Catalogue unavailable");
         const items = extractCourses(await response.json())
           .filter((course) => course.status === undefined || course.status === "published")
           .filter((course) => Boolean(course.slug));
         items.sort((a, b) => Number(Boolean(b.is_featured)) - Number(Boolean(a.is_featured)));
-        setCourses(items.slice(0, 3));
+        const seen = new Set<string>();
+        const technologyCourses = items.filter((course) => {
+          const technology = course.technologies?.find((value) => typeof value === "string" && value.trim()) || course.title;
+          const key = technology.trim().toLowerCase();
+          if (!key || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        setCourses(technologyCourses);
       } catch {
         if (!controller.signal.aborted) setCourses([]);
       } finally {

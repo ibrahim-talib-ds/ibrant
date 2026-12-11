@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
@@ -179,9 +181,11 @@ export function Header({ onMenuClick, appShell = false }: { onMenuClick?: () => 
       >
         <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8 gap-3">
           <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group" aria-label="ibrant home">
-            <img
+            <Image
               src="/images/logo/ibrant_logo.png"
               alt="ibrant"
+              width={128}
+              height={32}
               className="h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.04]"
             />
             <span className="font-display text-[21px] sm:text-[23px] font-extrabold tracking-[-0.04em]">

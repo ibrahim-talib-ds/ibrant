@@ -19,4 +19,5 @@ echo "[startup] Checking migration baseline..."
 echo "[startup] Applying database migrations..."
 "$PYTHON_BIN" -m alembic upgrade head
 echo "[startup] Database migrations are up to date. Starting API..."
-exec "$PYTHON_BIN" -m uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}"
+DEFAULT_PORT=$("$PYTHON_BIN" -c "from app.core.config import get_settings; print(get_settings().BACKEND_HOST_PORT)")
+exec "$PYTHON_BIN" -m uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-$DEFAULT_PORT}"

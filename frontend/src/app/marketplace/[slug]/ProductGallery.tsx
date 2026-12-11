@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 
@@ -28,10 +30,12 @@ export function ProductGallery({ images, title }: Props) {
       {/* Main Viewer — IMAGE FILLS CONTAINER */}
       <div className="relative rounded-2xl border border-white/10 bg-[#0B0F1D] overflow-hidden mb-4">
         <div className="relative aspect-video w-full flex items-center justify-center bg-[#0B0F1D]">
-          <img
+          <Image
             src={images[selected]}
             alt={`${title} screenshot ${selected + 1}`}
-            className="absolute inset-0 w-full h-full object-cover"
+            fill
+            sizes="(min-width: 1024px) 900px, 100vw"
+            className="object-cover"
           />
 
           {/* Fullscreen button */}
@@ -81,7 +85,7 @@ export function ProductGallery({ images, title }: Props) {
                   : "border-white/10 opacity-60 hover:opacity-100"
               }`}
             >
-              <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
+              <Image src={img} alt={`Thumbnail ${idx + 1}`} width={80} height={80} sizes="80px" className="h-full w-full object-cover" />
             </button>
           ))}
         </div>
@@ -114,10 +118,13 @@ export function ProductGallery({ images, title }: Props) {
             </>
           )}
 
-          <img
+          <Image
             src={images[selected]}
             alt={`${title} fullsize ${selected + 1}`}
-            className="max-w-full max-h-full object-contain"
+            width={1600}
+            height={900}
+            sizes="100vw"
+            className="max-h-full max-w-full object-contain"
           />
 
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded bg-black/70 text-white text-sm font-mono z-20">

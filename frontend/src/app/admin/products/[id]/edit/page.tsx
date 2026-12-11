@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { useEffect, useState, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
@@ -474,12 +476,14 @@ export default function EditProductPage() {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {galleryImages.map((img, idx) => (
                 <div key={img.id} className="group relative rounded-lg border border-white/10 overflow-hidden bg-[#0B0F1D] aspect-video">
-                  <img
+                  <Image
                     src={img.image_url}
                     alt={`Screenshot ${idx + 1}`}
-                    className="w-full h-full object-cover"
+                    fill
+                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                    className="object-cover"
                     onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Crect fill='%23171B33' width='100' height='100'/%3E%3Ctext x='50' y='55' fill='%237A8199' text-anchor='middle' font-size='10'%3EError%3C/text%3E%3C/svg%3E";
+                      (e.currentTarget as HTMLImageElement).style.opacity = "0";
                     }}
                   />
                   {/* Order badge */}

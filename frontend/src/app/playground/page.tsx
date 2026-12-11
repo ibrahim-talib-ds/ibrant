@@ -13,7 +13,7 @@
 // Uses the existing Monaco, sandboxed preview and Python runner. Account-backed
 // projects are loaded from Build Studio; local folders use the File System Access API.
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowDownToLine, CheckCircle2, ChevronDown, ChevronRight, ExternalLink, Eye, File, FileCode2, FilePlus2, Folder, FolderOpen, GripHorizontal, GripVertical, Loader2, Play, RotateCcw, Save, Terminal, X } from "lucide-react";
@@ -672,7 +672,7 @@ export default function PlaygroundPage() {
   const saveProjectFileRef = useRef<() => void>(() => {});
   const saveCloudProjectRef = useRef<() => void>(() => {});
 
-  const pushLog = (level: LogLine["level"], text: string, tabId = activeTabId) => {
+  const pushLog = useCallback((level: LogLine["level"], text: string, tabId = activeTabId) => {
     setLogs((prev) => [
       ...prev.slice(-499),
       {
@@ -682,7 +682,11 @@ export default function PlaygroundPage() {
         t: new Date().toLocaleTimeString([], { hour12: false }),
       },
     ]);
-  };
+  }, [activeTabId]);
+  const pushLogRef = useRef(pushLog);
+  useEffect(() => {
+    pushLogRef.current = pushLog;
+  }, [pushLog]);
 
   // A project opened from the Build hub is loaded from the signed-in user's account.
   useEffect(() => {
@@ -1526,16 +1530,15 @@ export default function PlaygroundPage() {
   runRef.current = run;
 
   useEffect(() => {
+    const runTimeouts = pythonRunTimeoutsRef.current;
+    const workers = pythonWorkersRef.current;
+    const busyLanguages = pythonBusyRef.current;
     return () => {
-      for (const timer of pythonRunTimeoutsRef.current.values()) {
-        window.clearTimeout(timer);
-      }
-      for (const worker of pythonWorkersRef.current.values()) {
-        worker.terminate();
-      }
-      pythonRunTimeoutsRef.current.clear();
-      pythonWorkersRef.current.clear();
-      pythonBusyRef.current.clear();
+      for (const timer of runTimeouts.values()) window.clearTimeout(timer);
+      for (const worker of workers.values()) worker.terminate();
+      runTimeouts.clear();
+      workers.clear();
+      busyLanguages.clear();
     };
   }, []);
 
@@ -1579,7 +1582,7 @@ export default function PlaygroundPage() {
           setActiveTabId(savedWebTabs[0].id);
           setActiveLanguage(savedWebTabs[0].language);
         }
-        pushLog("sys", "Loaded your saved work from this browser.");
+        pushLogRef.current("sys", "Loaded your saved work from this browser.");
       }
     } catch { /* ignore */ }
   }, []);
@@ -1748,7 +1751,7 @@ export default function PlaygroundPage() {
           d.level === "warn" ||
           d.level === "error"
         ) {
-          pushLog(d.level, d.text, "web");
+          pushLogRef.current(d.level, d.text, "web");
         }
         return;
       }
@@ -1764,7 +1767,7 @@ export default function PlaygroundPage() {
         window.clearTimeout(timer);
         pendingRequestsRef.current.delete(d.id);
 
-        pushLog(d.level === "error" ? "error" : "out", d.text);
+        pushLogRef.current(d.level === "error" ? "error" : "out", d.text);
       }
     };
 

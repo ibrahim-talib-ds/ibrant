@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, ArrowLeft, Plus, Trash2, X } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -28,7 +28,7 @@ export default function AdminCategoriesPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [form, setForm] = useState({ name: "", description: "", sort_order: 0 });
 
-  const loadCategories = async () => {
+  const loadCategories = useCallback(async () => {
     if (!token) return;
     setLoading(true);
     try {
@@ -42,7 +42,7 @@ export default function AdminCategoriesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -51,8 +51,8 @@ export default function AdminCategoriesPage() {
   }, [authLoading, isAuthenticated, router]);
 
   useEffect(() => {
-    if (token) loadCategories();
-  }, [token]);
+    if (token) void loadCategories();
+  }, [token, loadCategories]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();

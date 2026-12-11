@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { Tr } from "@/components/i18n/Tr";
 import Link from "next/link";
 
@@ -12,7 +14,7 @@ export function Footer() {
                 {/* Brand */}
         <div className="mb-10">
           <Link href="/" className="flex items-center gap-3 mb-4">
-            <img src="/images/logo/ibrant_logo.png" alt="ibrant" className="h-8 w-auto object-contain" />
+            <Image src="/images/logo/ibrant_logo.png" alt="ibrant" width={128} height={32} className="h-8 w-auto object-contain" />
             <span className="font-display text-xl font-extrabold tracking-tight"><span className="text-[#8B5CF6]">ibr</span><span className="text-[#F2A900]">ant</span></span>
           </Link>
           <p className="text-sm text-text-muted mb-6 max-w-xs">

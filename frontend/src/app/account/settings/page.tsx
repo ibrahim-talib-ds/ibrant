@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft, Lock, AlertTriangle, Loader2, Check, Eye, EyeOff, Trash2, Mail, User as UserIcon, Calendar,
 } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 
 interface UserInfo {
@@ -18,7 +18,7 @@ interface UserInfo {
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { user, token, isAuthenticated, isLoading: authLoading, logout } = useAuth();
+  const { token, isAuthenticated, isLoading: authLoading, logout, loginWithTokens } = useAuth();
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -48,7 +48,7 @@ export default function SettingsPage() {
     if (!token) return;
     (async () => {
       try {
-        const res = await fetch(`${API_BASE}/users/me`, {
+        const res = await fetchWithAuth(`${API_BASE}/users/me`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.ok) setUserInfo(await res.json());
@@ -80,19 +80,9 @@ export default function SettingsPage() {
 
     setChangingPassword(true);
     try {
-      // Verify current password by attempting a login
-      const verifyRes = await fetch(`${API_BASE}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: userInfo?.email, password: currentPassword }),
-      });
-
-      if (!verifyRes.ok) {
-        throw new Error("Current password is incorrect");
-      }
-
-      // Change password via admin endpoint (using self-update)
-      const changeRes = await fetch(`${API_BASE}/auth/change-password`, {
+      // The API verifies the current password, revokes other device sessions,
+      // and returns a fresh session for this browser.
+      const changeRes = await fetchWithAuth(`${API_BASE}/auth/change-password`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -109,6 +99,8 @@ export default function SettingsPage() {
         throw new Error(err || "Failed to change password");
       }
 
+      const newSession = await changeRes.json();
+      await loginWithTokens(newSession.access_token, newSession.refresh_token);
       setPasswordSuccess(true);
       setCurrentPassword("");
       setNewPassword("");
@@ -128,7 +120,7 @@ export default function SettingsPage() {
     setDeleteError(null);
     try {
       // Soft-delete: mark user as deleted via PATCH
-      const res = await fetch(`${API_BASE}/users/me/delete`, {
+      const res = await fetchWithAuth(`${API_BASE}/users/me/delete`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

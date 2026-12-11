@@ -6,7 +6,7 @@ import { useRouter, useParams } from "next/navigation";
 import {
   Loader2, ArrowLeft, Package, Download, CheckCircle2, Clock, AlertCircle, XCircle,
 } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 
 interface OrderItem {
@@ -68,7 +68,7 @@ export default function OrderDetailPage() {
     if (!token) return;
     (async () => {
       try {
-        const res = await fetch(`${API_BASE}/orders/${orderId}`, {
+        const res = await fetchWithAuth(`${API_BASE}/orders/${orderId}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) throw new Error(await res.text());
@@ -86,7 +86,7 @@ export default function OrderDetailPage() {
     setRequesting(true);
     setDownloadError(null);
     try {
-      const res = await fetch(`${API_BASE}/orders/${orderId}/downloads`, {
+      const res = await fetchWithAuth(`${API_BASE}/orders/${orderId}/downloads`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -116,7 +116,7 @@ export default function OrderDetailPage() {
     setCancelling(true);
     setError(null);
     try {
-      const res = await fetch(API_BASE + "/orders/" + orderId + "/cancel", {
+      const res = await fetchWithAuth(API_BASE + "/orders/" + orderId + "/cancel", {
         method: "POST",
         headers: { Authorization: "Bearer " + token },
       });

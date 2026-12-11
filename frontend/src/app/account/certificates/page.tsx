@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Award, Loader2, ArrowRight, Download } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 
 interface Certificate {
@@ -23,7 +23,7 @@ export default function CertificatesPage() {
     if (!token) return;
     (async () => {
       try {
-        const res = await fetch(`${API_BASE}/my-certificates`, {
+        const res = await fetchWithAuth(`${API_BASE}/my-certificates`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.ok) {

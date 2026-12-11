@@ -1,11 +1,12 @@
 "use client";
 
+import Image from "next/image";
+
 import { useTranslatedList } from "@/lib/i18n/hooks";
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Search, Star, ArrowRight, Sparkles, Play, Filter } from "lucide-react";
-import { cn } from "@/lib/design-system/cn";
 import { Avatar } from "@/components/ui/Avatar";
 
 interface Product {
@@ -14,6 +15,7 @@ interface Product {
   slug: string;
   short_description: string;
   difficulty: string;
+  category_id?: string | null;
   starting_price_cents: number;
   currency: string;
   cover_image_url: string | null;
@@ -66,6 +68,13 @@ export function MarketplaceGrid({ products, categories }: Props) {
       result = result.filter((p) => p.difficulty === difficulty);
     }
 
+    if (activeCategory !== "all") {
+      const selectedCategory = categories.find((category) => category.slug === activeCategory);
+      if (selectedCategory) {
+        result = result.filter((product) => product.category_id === selectedCategory.id);
+      }
+    }
+
     if (sortBy === "price_asc") {
       result.sort((a, b) => a.starting_price_cents - b.starting_price_cents);
     } else if (sortBy === "price_desc") {
@@ -75,7 +84,7 @@ export function MarketplaceGrid({ products, categories }: Props) {
     }
 
     return result;
-  }, [products, search, difficulty, sortBy, activeCategory]);
+  }, [translatedProducts, search, difficulty, sortBy, activeCategory, categories]);
 
   return (
     <div>
@@ -186,10 +195,12 @@ function ProductCard({ product }: { product: Product }) {
       <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#171B33] to-[#0B0F1D]">
         <Link href={`/marketplace/${product.slug}`}>
           {product.cover_image_url ? (
-            <img
+            <Image
               src={product.cover_image_url}
               alt={product.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              fill
+              sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
+              className="object-cover group-hover:scale-105 transition duration-500"
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">

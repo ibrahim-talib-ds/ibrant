@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchWithAuth } from "@/lib/auth/AuthContext";
+
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Camera, ImagePlus, Loader2, Check } from "lucide-react";
@@ -37,7 +39,7 @@ export function ProfileForm({ initialName, token, avatarUrl, onAvatarUpdated, on
     formData.append("file", file);
     setUploading(true);
     try {
-      const res = await fetch(`${API_BASE}/users/me/avatar`, {
+      const res = await fetchWithAuth(`${API_BASE}/users/me/avatar`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formData,
@@ -59,7 +61,7 @@ export function ProfileForm({ initialName, token, avatarUrl, onAvatarUpdated, on
     if (!token) return;
     setSaving(true); setError(null); setSaved(false);
     try {
-      const res = await fetch(`${API_BASE}/users/me`, {
+      const res = await fetchWithAuth(`${API_BASE}/users/me`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ full_name: name.trim() || null }),

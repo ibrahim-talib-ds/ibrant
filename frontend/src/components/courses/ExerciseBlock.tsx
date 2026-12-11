@@ -11,7 +11,7 @@ import "prismjs/components/prism-typescript";
 import "prismjs/components/prism-python";
 import "prismjs/components/prism-sql";
 import "prismjs/themes/prism-tomorrow.css";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 import { LegacyExerciseBlock } from "./LegacyExerciseBlock";
 import { PracticeInPlaygroundButton } from "./PracticeInPlaygroundButton";
@@ -163,7 +163,7 @@ function StructuredExerciseBlock({ exerciseText, language = "python", lessonId, 
       } catch { if (isCodeTask) setAnswer(starterCode); }
       if (!token || !courseSlug || !lessonId) { setSubmissionStatus("Sign in and enrol in this course to submit work to your instructor."); return; }
       try {
-        const response = await fetch(`${API_BASE}/courses/${courseSlug}/lessons/${lessonId}/exercise-submission`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+        const response = await fetchWithAuth(`${API_BASE}/courses/${courseSlug}/lessons/${lessonId}/exercise-submission`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
         if (response.status === 403) { setSubmissionStatus("Enrol in this course to submit your work for instructor review."); return; }
         if (!response.ok) throw new Error("Could not load your saved submission.");
         const data = await response.json();
@@ -193,7 +193,7 @@ function StructuredExerciseBlock({ exerciseText, language = "python", lessonId, 
     if (!answer.trim() || !token || !courseSlug || !lessonId) return;
     setSaving(true);
     try {
-      const response = await fetch(`${API_BASE}/courses/${courseSlug}/lessons/${lessonId}/exercise-submission`, {
+      const response = await fetchWithAuth(`${API_BASE}/courses/${courseSlug}/lessons/${lessonId}/exercise-submission`, {
         method: "PUT", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ answer, action }),
       });

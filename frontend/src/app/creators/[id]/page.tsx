@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CalendarDays, Package, Sparkles, Store } from "lucide-react";
@@ -147,8 +148,7 @@ export default async function CreatorPage({ params }: PageProps) {
               <Link key={product.id} href={"/marketplace/" + product.slug} className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.025] transition hover:-translate-y-0.5 hover:border-[#7559E8]/40 hover:bg-white/[0.045]">
                 <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#1B2347] to-[#10162E]">
                   {product.cover_image_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={product.cover_image_url} alt={product.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.035]" />
+                    <Image src={product.cover_image_url} alt={product.title} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover transition duration-500 group-hover:scale-[1.035]" />
                   ) : (
                     <div className="flex h-full items-center justify-center"><span className="font-display text-7xl font-extrabold text-[#7559E8]/25">{product.title.charAt(0)}</span></div>
                   )}

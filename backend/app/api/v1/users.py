@@ -17,6 +17,7 @@ from app.models.enrollment import Enrollment
 from app.models.lesson import Lesson
 from app.models.lesson_progress import LessonProgress
 from app.models.order import Order, OrderStatus
+from app.models.refresh_token import RefreshToken
 from app.models.course_module import CourseModule
 from app.models.user import User
 from app.schemas.user import UserRead, UserStats, UserUpdate
@@ -156,7 +157,20 @@ async def delete_my_account(
 ) -> dict:
     """Soft-delete the current user's account. Marks deleted_at and deactivates."""
     from datetime import datetime, timezone
-    current_user.deleted_at = datetime.now(timezone.utc)
+    now = datetime.now(timezone.utc)
+    current_user.deleted_at = now
     current_user.is_active = False
+
+    sessions = await db.execute(
+        select(RefreshToken)
+        .where(
+            RefreshToken.user_id == current_user.id,
+            RefreshToken.revoked_at.is_(None),
+        )
+        .with_for_update()
+    )
+    for session in sessions.scalars().all():
+        session.revoked_at = now
+
     await db.commit()
     return {"message": "Account deleted successfully"}

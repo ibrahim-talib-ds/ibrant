@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Clock, ArrowRight } from "lucide-react";
 import { getCourseLevelLabel } from "@/lib/courses/course-level";
@@ -38,10 +39,12 @@ export function CourseCard({ course }: { course: CourseListItem }) {
       {/* Cover Image — smaller aspect ratio */}
       <div className="relative w-full aspect-[16/9] bg-gradient-to-br from-[#171B33] to-[#0B0F1D] flex items-center justify-center overflow-hidden">
         {image ? (
-          <img
+          <Image
             src={image}
             alt={course.title}
-            className="w-full h-full object-contain p-4 group-hover:scale-105 transition duration-500"
+            fill
+            sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
+            className="object-contain p-4 group-hover:scale-105 transition duration-500"
           />
         ) : (
           <div className="flex flex-col items-center justify-center gap-1">

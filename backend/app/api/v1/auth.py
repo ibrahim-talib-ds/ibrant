@@ -1,13 +1,14 @@
-"""ZORVI — authentication endpoints (register, login, refresh, logout)."""
+"""ibrant authentication endpoints (register, login, refresh, logout)."""
+import hashlib
 import secrets
+from datetime import datetime, timezone, timedelta
 from urllib.parse import urlencode
 
 import httpx
 from fastapi.responses import RedirectResponse
-from datetime import datetime, timezone
-
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -20,12 +21,14 @@ from app.core.security import (
     verify_password,
 )
 from app.models.refresh_token import RefreshToken
+from app.models.role import Role
 from app.models.user import User
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from app.schemas.auth import (
     MessageResponse,
     RefreshRequest,
     TokenPair,
+    OAuthExchangeRequest,
     UserLogin,
     UserRegister,
 )
@@ -35,6 +38,17 @@ from typing import Annotated
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 settings = get_settings()
+
+
+async def _get_or_create_student_role(db: AsyncSession) -> Role:
+    """Create the default student role safely when the database is first used."""
+    await db.execute(
+        pg_insert(Role)
+        .values(name="student", description="Enroll in and learn from courses")
+        .on_conflict_do_nothing(index_elements=[Role.name])
+    )
+    result = await db.execute(select(Role).where(Role.name == "student"))
+    return result.scalar_one()
 
 
 async def _issue_token_pair(db: AsyncSession, user: User) -> TokenPair:
@@ -71,10 +85,12 @@ async def register(
             detail="email already registered",
         )
 
+    student_role = await _get_or_create_student_role(db)
     user = User(
         email=payload.email.lower(),
         password_hash=hash_password(payload.password),
         full_name=payload.full_name,
+        roles=[student_role],
     )
     db.add(user)
     await db.commit()
@@ -86,7 +102,6 @@ async def register(
 async def login(
     payload: UserLogin, db: AsyncSession = Depends(get_db)
 ) -> TokenPair:
-    print(f"DEBUG LOGIN PAYLOAD: {payload.model_dump()}")
     result = await db.execute(
         select(User).where(
             func.lower(User.email) == payload.email.lower(),
@@ -101,6 +116,8 @@ async def login(
         )
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="inactive user")
+    if not user.roles:
+        user.roles.append(await _get_or_create_student_role(db))
 
     user.last_login_at = datetime.now(timezone.utc)
     return await _issue_token_pair(db, user)
@@ -122,10 +139,16 @@ async def refresh(
         ) from exc
 
     result = await db.execute(
-        select(RefreshToken).where(RefreshToken.jti == claims["jti"])
+        select(RefreshToken)
+        .where(RefreshToken.jti == claims["jti"])
+        .with_for_update()
     )
     token_row = result.scalar_one_or_none()
-    if token_row is None or token_row.revoked_at is not None:
+    if (
+        token_row is None
+        or token_row.revoked_at is not None
+        or str(token_row.user_id) != str(claims.get("sub"))
+    ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="refresh token revoked or unknown",
@@ -170,29 +193,39 @@ async def logout(
     return MessageResponse(message="logged out")
 
 class ChangePasswordRequest(BaseModel):
-    current_password: str
-    new_password: str
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
 
 
 @router.post(
     "/change-password",
-    response_model=MessageResponse,
+    response_model=TokenPair,
     summary="Change password for authenticated user",
 )
 async def change_password(
     payload: ChangePasswordRequest,
     db: Annotated[AsyncSession, Depends(get_db)],
     current_user: Annotated[User, Depends(get_current_user)],
-) -> MessageResponse:
+) -> TokenPair:
     if not verify_password(payload.current_password, current_user.password_hash):
         raise HTTPException(status_code=400, detail="Current password is incorrect")
 
-    if len(payload.new_password) < 8:
-        raise HTTPException(status_code=400, detail="New password must be at least 8 characters")
-
     current_user.password_hash = hash_password(payload.new_password)
-    await db.commit()
-    return MessageResponse(message="Password changed successfully")
+    now = datetime.now(timezone.utc)
+    active_sessions = await db.execute(
+        select(RefreshToken)
+        .where(
+            RefreshToken.user_id == current_user.id,
+            RefreshToken.revoked_at.is_(None),
+        )
+        .with_for_update()
+    )
+    for session in active_sessions.scalars().all():
+        session.revoked_at = now
+
+    # Revoke every previous device session, then issue a fresh pair for this device.
+    # _issue_token_pair commits both the revocations and the new refresh token atomically.
+    return await _issue_token_pair(db, current_user)
 
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -232,6 +265,7 @@ async def _find_or_create_oauth_user(
             await db.commit()
         return user
 
+    student_role = await _get_or_create_student_role(db)
     user = User(
         email=email.lower(),
         password_hash=hash_password(secrets.token_urlsafe(32)),
@@ -239,6 +273,7 @@ async def _find_or_create_oauth_user(
         is_verified=True,
         oauth_provider=provider,
         oauth_id=oauth_id,
+        roles=[student_role],
     )
     db.add(user)
     await db.commit()
@@ -246,15 +281,102 @@ async def _find_or_create_oauth_user(
     return user
 
 
-def _oauth_redirect(tokens: TokenPair) -> RedirectResponse:
-    return RedirectResponse(
-        f"{settings.FRONTEND_URL}/auth/callback"
-        f"?access_token={tokens.access_token}&refresh_token={tokens.refresh_token}"
+def _oauth_cookie_name(provider: str) -> str:
+    return f"ibrant_oauth_{provider}_state"
+
+
+def _oauth_start_redirect(provider: str, auth_url: str, params: dict) -> RedirectResponse:
+    state = secrets.token_urlsafe(32)
+    params["state"] = state
+    response = RedirectResponse(f"{auth_url}?{urlencode(params)}")
+    response.set_cookie(
+        key=_oauth_cookie_name(provider),
+        value=state,
+        max_age=600,
+        httponly=True,
+        secure=settings.ENVIRONMENT.lower() not in {"development", "test"},
+        samesite="lax",
+        path="/api/v1/auth",
     )
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+def _oauth_error_redirect(provider: str, error: str) -> RedirectResponse:
+    response = RedirectResponse(f"{settings.FRONTEND_URL}/login?error={error}")
+    response.delete_cookie(
+        key=_oauth_cookie_name(provider),
+        path="/api/v1/auth",
+        secure=settings.ENVIRONMENT.lower() not in {"development", "test"},
+        httponly=True,
+        samesite="lax",
+    )
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+def _valid_oauth_state(request: Request, provider: str, state: str | None) -> bool:
+    expected = request.cookies.get(_oauth_cookie_name(provider))
+    return bool(expected and state and secrets.compare_digest(expected, state))
+
+
+async def _oauth_redirect(db: AsyncSession, user: User, provider: str) -> RedirectResponse:
+    # The browser receives only a short-lived, single-use code. The actual JWTs
+    # are issued by /exchange after the code is redeemed over HTTPS.
+    code = secrets.token_urlsafe(32)
+    code_hash = hashlib.sha256(code.encode("utf-8")).hexdigest()
+    db.add(
+        RefreshToken(
+            user_id=user.id,
+            jti=code_hash,
+            expires_at=datetime.now(timezone.utc) + timedelta(minutes=2),
+        )
+    )
+    await db.commit()
+
+    response = RedirectResponse(f"{settings.FRONTEND_URL}/auth/callback?code={code}")
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.delete_cookie(
+        key=_oauth_cookie_name(provider),
+        path="/api/v1/auth",
+        secure=settings.ENVIRONMENT.lower() not in {"development", "test"},
+        httponly=True,
+        samesite="lax",
+    )
+    return response
+
+
+@router.post("/exchange", response_model=TokenPair, summary="Redeem a one-time OAuth code")
+async def exchange_oauth_code(
+    payload: OAuthExchangeRequest,
+    db: AsyncSession = Depends(get_db),
+) -> TokenPair:
+    code_hash = hashlib.sha256(payload.code.encode("utf-8")).hexdigest()
+    result = await db.execute(
+        select(RefreshToken)
+        .where(RefreshToken.jti == code_hash)
+        .with_for_update()
+    )
+    code_row = result.scalar_one_or_none()
+    now = datetime.now(timezone.utc)
+    if code_row is None or code_row.revoked_at is not None or code_row.expires_at <= now:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="OAuth code is invalid or expired")
+
+    user = await db.get(User, code_row.user_id)
+    if user is None or not user.is_active or user.deleted_at is not None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Account is inactive")
+
+    code_row.revoked_at = now
+    return await _issue_token_pair(db, user)
 
 
 @router.get("/google", summary="Start Google OAuth")
 async def google_login():
+    if not settings.GOOGLE_CLIENT_ID or not settings.GOOGLE_CLIENT_SECRET or not settings.GOOGLE_REDIRECT_URI:
+        raise HTTPException(status_code=503, detail="Google sign-in is not configured")
     params = {
         "client_id": settings.GOOGLE_CLIENT_ID,
         "redirect_uri": settings.GOOGLE_REDIRECT_URI,
@@ -262,11 +384,19 @@ async def google_login():
         "scope": "openid email profile",
         "prompt": "select_account",
     }
-    return RedirectResponse(f"{GOOGLE_AUTH_URL}?{urlencode(params)}")
+    return _oauth_start_redirect("google", GOOGLE_AUTH_URL, params)
 
 
 @router.get("/google/callback", summary="Google OAuth callback")
-async def google_callback(code: str, db: AsyncSession = Depends(get_db)):
+async def google_callback(
+    request: Request,
+    code: str,
+    state: str | None = None,
+    db: AsyncSession = Depends(get_db),
+):
+    if not _valid_oauth_state(request, "google", state):
+        return _oauth_error_redirect("google", "google_state_mismatch")
+
     async with httpx.AsyncClient(timeout=10) as client:
         token_res = await client.post(
             GOOGLE_TOKEN_URL,
@@ -279,39 +409,53 @@ async def google_callback(code: str, db: AsyncSession = Depends(get_db)):
             },
         )
         if token_res.status_code != 200:
-            return RedirectResponse(f"{settings.FRONTEND_URL}/login?error=google_auth_failed")
-        access_token = token_res.json()["access_token"]
+            return _oauth_error_redirect("google", "google_auth_failed")
+        access_token = token_res.json().get("access_token")
+        if not access_token:
+            return _oauth_error_redirect("google", "google_auth_failed")
 
         info_res = await client.get(
             GOOGLE_USERINFO_URL, headers={"Authorization": f"Bearer {access_token}"}
         )
         if info_res.status_code != 200:
-            return RedirectResponse(f"{settings.FRONTEND_URL}/login?error=google_auth_failed")
+            return _oauth_error_redirect("google", "google_auth_failed")
         info = info_res.json()
 
     email = info.get("email")
-    if not email:
-        return RedirectResponse(f"{settings.FRONTEND_URL}/login?error=no_email")
+    if not email or not info.get("sub") or info.get("email_verified") is not True:
+        return _oauth_error_redirect("google", "no_verified_email")
 
     user = await _find_or_create_oauth_user(
         db, provider="google", oauth_id=info["sub"], email=email, full_name=info.get("name")
     )
+    if not user.is_active or user.deleted_at is not None:
+        return _oauth_error_redirect("google", "account_inactive")
     user.last_login_at = datetime.now(timezone.utc)
-    return _oauth_redirect(await _issue_token_pair(db, user))
+    return await _oauth_redirect(db, user, "google")
 
 
 @router.get("/github", summary="Start GitHub OAuth")
 async def github_login():
+    if not settings.GITHUB_CLIENT_ID or not settings.GITHUB_CLIENT_SECRET or not settings.GITHUB_REDIRECT_URI:
+        raise HTTPException(status_code=503, detail="GitHub sign-in is not configured")
     params = {
         "client_id": settings.GITHUB_CLIENT_ID,
         "redirect_uri": settings.GITHUB_REDIRECT_URI,
         "scope": "read:user user:email",
     }
-    return RedirectResponse(f"{GITHUB_AUTH_URL}?{urlencode(params)}")
+    return _oauth_start_redirect("github", GITHUB_AUTH_URL, params)
 
 
 @router.get("/github/callback", summary="GitHub OAuth callback")
-async def github_callback(code: str, db: AsyncSession = Depends(get_db)):
+async def github_callback(
+    request: Request,
+    code: str,
+    state: str | None = None,
+    db: AsyncSession = Depends(get_db),
+):
+    if not _valid_oauth_state(request, "github", state):
+        return _oauth_error_redirect("github", "github_state_mismatch")
+
     async with httpx.AsyncClient(timeout=10) as client:
         token_res = await client.post(
             GITHUB_TOKEN_URL,
@@ -324,31 +468,40 @@ async def github_callback(code: str, db: AsyncSession = Depends(get_db)):
             headers={"Accept": "application/json"},
         )
         token_json = token_res.json() if token_res.status_code == 200 else {}
-        if "access_token" not in token_json:
-            return RedirectResponse(f"{settings.FRONTEND_URL}/login?error=github_auth_failed")
-        access_token = token_json["access_token"]
+        access_token = token_json.get("access_token")
+        if not access_token:
+            return _oauth_error_redirect("github", "github_auth_failed")
 
         headers = {"Authorization": f"Bearer {access_token}", "Accept": "application/vnd.github+json"}
         user_res = await client.get(GITHUB_USER_URL, headers=headers)
         if user_res.status_code != 200:
-            return RedirectResponse(f"{settings.FRONTEND_URL}/login?error=github_auth_failed")
+            return _oauth_error_redirect("github", "github_auth_failed")
         gh_user = user_res.json()
 
-        email = gh_user.get("email")
-        if not email:
-            emails_res = await client.get(GITHUB_EMAILS_URL, headers=headers)
-            if emails_res.status_code == 200:
-                primary = next(
-                    (e for e in emails_res.json() if e.get("primary") and e.get("verified")), None
-                )
-                email = primary["email"] if primary else None
+        # Never trust the profile email alone: require a verified address from
+        # GitHub’s email API, preferring the verified primary address.
+        emails_res = await client.get(GITHUB_EMAILS_URL, headers=headers)
+        if emails_res.status_code != 200:
+            return _oauth_error_redirect("github", "email_verification_failed")
+        verified_emails = [
+            entry for entry in emails_res.json()
+            if entry.get("verified") and entry.get("email")
+        ]
+        selected = next(
+            (entry for entry in verified_emails if entry.get("primary")), None
+        )
+        if selected is None and verified_emails:
+            selected = verified_emails[0]
+        email = selected["email"] if selected else None
 
-    if not email:
-        return RedirectResponse(f"{settings.FRONTEND_URL}/login?error=no_email")
+    if not email or not gh_user.get("id"):
+        return _oauth_error_redirect("github", "no_email")
 
     user = await _find_or_create_oauth_user(
         db, provider="github", oauth_id=str(gh_user["id"]), email=email, full_name=gh_user.get("name")
     )
+    if not user.is_active or user.deleted_at is not None:
+        return _oauth_error_redirect("github", "account_inactive")
     user.last_login_at = datetime.now(timezone.utc)
-    return _oauth_redirect(await _issue_token_pair(db, user))
+    return await _oauth_redirect(db, user, "github")
 

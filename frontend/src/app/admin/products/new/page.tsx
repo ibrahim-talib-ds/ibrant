@@ -2,14 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, ArrowLeft, Upload, X, Check, DollarSign, Link as LinkIcon, Globe } from "lucide-react";
+import { Loader2, ArrowLeft, Upload, Check, DollarSign, Link as LinkIcon, Globe } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { fetchWithAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
-import { cn } from "@/lib/design-system/cn";
-
-const DIFFICULTIES = ["beginner", "intermediate", "advanced", "expert"];
 
 export default function NewProductPage() {
   const router = useRouter();
@@ -19,7 +16,7 @@ export default function NewProductPage() {
   const [slug, setSlug] = useState("");
   const [shortDesc, setShortDesc] = useState("");
   const [longDesc, setLongDesc] = useState("");
-  const [difficulty, setDifficulty] = useState("intermediate");
+  const [difficulty] = useState("intermediate");
   const [price, setPrice] = useState("199");
   const [isFree, setIsFree] = useState(false);
   const [liveDemoUrl, setLiveDemoUrl] = useState("");

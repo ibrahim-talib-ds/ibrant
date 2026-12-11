@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Download } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 import type { PackageDetail } from "./BuyButton";
 
@@ -29,7 +29,7 @@ export function FreeDownloadButton({ productId, packages }: Props) {
     
     try {
       // 1. Create a free order (backend will auto-mark it as paid)
-      const res = await fetch(`${API_BASE}/orders`, {
+      const res = await fetchWithAuth(`${API_BASE}/orders`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -45,7 +45,7 @@ export function FreeDownloadButton({ productId, packages }: Props) {
       const order = await res.json();
 
       // 2. Fetch the download tokens generated for this order
-      const tokenRes = await fetch(`${API_BASE}/orders/${order.id}/downloads`, {
+      const tokenRes = await fetchWithAuth(`${API_BASE}/orders/${order.id}/downloads`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });

@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Loader2, Package, ShoppingBag, CheckCircle2, Clock, XCircle,
   RefreshCw, Search, Filter, ArrowRight,
 } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 
 interface OrderItem {
@@ -84,13 +84,13 @@ export default function MyOrdersPage() {
     }
   }, [authLoading, isAuthenticated, router]);
 
-  const loadOrders = async (isRefresh = false) => {
+  const loadOrders = useCallback(async (isRefresh = false) => {
     if (!token) return;
     if (isRefresh) setRefreshing(true);
     else setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/orders`, {
+      const res = await fetchWithAuth(`${API_BASE}/orders`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error(await res.text());
@@ -102,11 +102,11 @@ export default function MyOrdersPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
-    if (token) loadOrders();
-  }, [token]);
+    if (token) void loadOrders();
+  }, [token, loadOrders]);
 
   const filtered = orders.filter((o) => {
     if (filter !== "all" && o.status !== filter) return false;

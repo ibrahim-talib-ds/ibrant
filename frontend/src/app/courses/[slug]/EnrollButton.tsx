@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, ArrowRight, CheckCircle2, RefreshCw, LogIn } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 
 interface Props {
@@ -31,7 +31,7 @@ export function EnrollButton({ courseSlug, firstLessonId, isEnrolled = false, pr
     setError(null);
     setEnrolling(true);
     try {
-      const res = await fetch(`${API_BASE}/courses/${courseSlug}/enroll`, {
+      const res = await fetchWithAuth(`${API_BASE}/courses/${courseSlug}/enroll`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

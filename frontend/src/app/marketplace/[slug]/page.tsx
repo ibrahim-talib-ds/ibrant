@@ -1,6 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Star, Download, Play, Check, Clock } from "lucide-react";
+import { ArrowLeft, Play, Check } from "lucide-react";
 import { BuyButton } from "./BuyButton";
 import { ProductGallery } from "./ProductGallery";
 import { ProductTabs } from "./ProductTabs";
@@ -201,10 +202,9 @@ export default async function ProductDetailPage({ params }: PageProps) {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {moreFromSeller.map((item) => (
                 <Link key={item.id} href={"/marketplace/" + item.slug} className="group overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.025] transition hover:-translate-y-0.5 hover:border-[#7559E8]/40 hover:bg-white/[0.045]">
-                  <div className="aspect-[16/9] overflow-hidden bg-gradient-to-br from-[#1B2347] to-[#10162E]">
+                  <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-[#1B2347] to-[#10162E]">
                     {item.cover_image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.cover_image_url} alt={item.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.035]" />
+                      <Image src={item.cover_image_url} alt={item.title} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover transition duration-500 group-hover:scale-[1.035]" />
                     ) : (
                       <div className="flex h-full items-center justify-center"><span className="font-display text-5xl font-extrabold text-[#7559E8]/25">{String(item.title || "P").charAt(0)}</span></div>
                     )}

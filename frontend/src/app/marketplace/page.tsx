@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 // app/marketplace/page.tsx - ibrant Marketplace (v15)
 //
 // Marketplace catalog content. The surrounding navigation is shared with product detail pages.
@@ -21,7 +23,6 @@ import {
   ArrowRight,
   Brain,
   Briefcase,
-  Download,
   Globe,
   GraduationCap,
   Heart,
@@ -31,7 +32,6 @@ import {
   RefreshCw,
   Search,
   Smartphone,
-  Star,
   Tag,
 } from "lucide-react";
 import { API_BASE } from "@/lib/api/client";
@@ -117,9 +117,6 @@ function priceOf(p: Product): { cents: number | null; originalCents: number | nu
   if (originalCents !== null && cents !== null && originalCents <= cents) originalCents = null;
   return { cents, originalCents };
 }
-function fmtMoney(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
-}
 function fmtCompact(n: number): string {
   if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k`;
   return String(n);
@@ -146,9 +143,6 @@ function ratingOf(p: Product): { rating: number; reviews: number | null } {
 }
 function downloadsOf(p: Product): number | null {
   return firstNum(p, ["downloads_count", "downloads", "purchase_count", "sales_count"]);
-}
-function isFeatured(p: Product): boolean {
-  return p.featured === true || p.is_featured === true;
 }
 function slugOf(p: Product): string {
   return str(p.slug) || str(p.id) || "";
@@ -319,117 +313,38 @@ function Hero({ query, onQuery, onSubmit }: { query: string; onQuery: (v: string
 // ============================================================================
 function ProductCard({
   p,
-  saved,
-  onToggleSave,
 }: {
   p: Product;
   saved: boolean;
   onToggleSave: (p: Product) => void;
 }) {
   const title = titleOf(p);
-  const { cents, originalCents } = priceOf(p);
-  const { rating, reviews } = ratingOf(p);
-  const downloads = downloadsOf(p);
-  const author = authorOf(p);
   const cover = coverOf(p);
-  const discount = originalCents !== null && cents !== null ? Math.round((1 - cents / originalCents) * 100) : null;
   const initial = title.trim().charAt(0).toUpperCase();
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl border border-white/5 bg-white/[0.03] transition hover:border-[#7559E8]/40 hover:bg-white/[0.05]">
-      <div className="relative flex h-28 sm:h-32 xl:h-36 items-center justify-center overflow-hidden bg-gradient-to-br from-[#1B2347] to-[#10162E]">
-        <span className="font-display text-3xl font-extrabold text-[#A78BFA]/50">{initial}</span>
+    <Link
+      href={detailHref(p)}
+      aria-label={`View ${title}`}
+      className="group block min-w-0 overflow-hidden rounded-2xl border border-[var(--bg-border)] bg-[var(--bg-surface)] transition hover:-translate-y-1 hover:border-[#7559E8]/50 hover:shadow-xl hover:shadow-[#7559E8]/10"
+    >
+      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#1B2347] to-[#10162E]">
+        <span className="absolute inset-0 flex items-center justify-center font-display text-4xl font-extrabold text-[#A78BFA]/50">{initial}</span>
         {cover && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={cover}
             alt={title}
-            className="absolute inset-0 h-full w-full object-cover"
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = "none";
-            }}
+            fill
+            sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
+            className="object-cover transition duration-500 group-hover:scale-105"
+            onError={(e) => { e.currentTarget.style.opacity = "0"; }}
           />
         )}
-        {isFeatured(p) && (
-          <span className="absolute left-2 top-2 rounded-lg bg-gradient-to-r from-[#7559E8] to-[#8B70FF] px-2 py-0.5 text-[10px] font-bold text-white shadow-lg">
-            ⭐ Featured
-          </span>
-        )}
-        {discount !== null && discount > 0 && (
-          <span className="absolute left-2 top-2 rounded-lg bg-[#F05D70] px-2 py-0.5 text-[10px] font-bold text-white shadow-lg">
-            {discount}% OFF
-          </span>
-        )}
-        <button
-          onClick={() => onToggleSave(p)}
-          aria-pressed={saved}
-          title={saved ? "Remove from saved" : "Save to wishlist"}
-          className={`absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border border-white/10 backdrop-blur transition ${
-            saved ? "bg-[#F05D70] text-white" : "bg-[#0B0F1D]/70 text-[#B7BDD0] hover:text-white"
-          }`}
-        >
-          <Heart size={13} fill={saved ? "currentColor" : "none"} />
-        </button>
       </div>
-
-      <div className="flex flex-1 flex-col p-3">
-        <h3 className="truncate text-sm font-bold text-white sm:text-base">{title}</h3>
-        {descOf(p) && <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[#929CBD]">{descOf(p)}</p>}
-
-        <div className="mt-2 flex items-center gap-1.5">
-          {author && (
-            <>
-              <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#7559E8] to-[#8B70FF] text-[9px] font-bold text-white">
-                {author.charAt(0).toUpperCase()}
-              </span>
-              {str(p.creator_id) ? (
-                <Link href={"/creators/" + str(p.creator_id)} onClick={(event) => event.stopPropagation()} className="truncate text-[11px] text-[#B7BDD0] transition hover:text-[#A78BFA] hover:underline" aria-label={"View " + author + " seller profile"}>{author}</Link>
-              ) : (
-                <span className="truncate text-[11px] text-[#B7BDD0]">{author}</span>
-              )}
-            </>
-          )}
-          {rating > 0 && (
-            <span className="ml-auto flex flex-shrink-0 items-center gap-1 text-[11px] text-[#B7BDD0]">
-              <Star size={11} className="text-[#F5A623]" fill="#F5A623" />
-              <span className="font-bold text-white">{rating.toFixed(1)}</span>
-              {reviews !== null && <span className="text-[#7A8199]">({fmtCompact(reviews)})</span>}
-            </span>
-          )}
-        </div>
-
-        <div className="mt-2 flex items-center justify-between">
-          {downloads !== null ? (
-            <span className="flex items-center gap-1 text-[11px] text-[#7A8199]">
-              <Download size={11} /> {fmtCompact(downloads)}
-            </span>
-          ) : (
-            <span className="truncate rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide text-[#929CBD]">
-              {categoryOf(p)}
-            </span>
-          )}
-          <span className="ml-auto text-right">
-            {cents !== null ? (
-              <>
-                {originalCents !== null && <span className="mr-1 text-[10px] text-[#7A8199] line-through">{fmtMoney(originalCents)}</span>}
-                <span className={`font-display text-base font-extrabold ${cents === 0 ? "text-[#22C58B]" : "text-white"}`}>
-                  {cents === 0 ? "Free" : fmtMoney(cents)}
-                </span>
-              </>
-            ) : (
-              <span className="text-xs font-semibold text-[#929CBD]">See details</span>
-            )}
-          </span>
-        </div>
-
-        <Link
-          href={detailHref(p)}
-          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#7559E8] to-[#8B70FF] px-3 py-2 text-xs font-semibold text-white shadow-lg shadow-[#7559E8]/20 transition hover:brightness-110"
-        >
-          View Details <ArrowRight size={12} />
-        </Link>
+      <div className="px-3 py-3 sm:px-4">
+        <h3 className="truncate text-sm font-bold text-[var(--text-primary)] transition group-hover:text-[#7559E8] sm:text-base" title={title}>{title}</h3>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -674,14 +589,13 @@ export default function MarketplacePage() {
                       <span className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/5 bg-gradient-to-br from-[#1B2347] to-[#10162E]">
                         <span className="text-xs font-extrabold text-[#A78BFA]/60">{title.charAt(0).toUpperCase()}</span>
                         {cover && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
+                          <Image
                             src={cover}
                             alt=""
-                            className="absolute inset-0 h-full w-full object-cover"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).style.display = "none";
-                            }}
+                            fill
+                            sizes="36px"
+                            className="object-cover"
+                            onError={(e) => { e.currentTarget.style.opacity = "0"; }}
                           />
                         )}
                       </span>

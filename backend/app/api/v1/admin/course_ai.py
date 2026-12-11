@@ -226,7 +226,7 @@ async def create_course_from_document(
         "message": "Created a new draft course with its generated modules and lessons.",
     }
 
-SYSTEM_PROMPT = """You are ZORVI Academy's senior instructional designer, curriculum architect, and technical educator. Transform the supplied source into a polished, complete, teachable course—not a summary, slide transcription, or one-module dump.
+SYSTEM_PROMPT = """You are ibrant Academy's senior instructional designer, curriculum architect, and technical educator. Transform the supplied source into a polished, complete, teachable course—not a summary, slide transcription, or one-module dump.
 
 COURSE ARCHITECTURE (MANDATORY):
 - Create 4–6 coherent modules for the complete course. Choose based on actual scope and complexity; normally 5. Never put the entire book into one module.
@@ -739,7 +739,7 @@ async def _make_course_blueprint(source_text: str) -> tuple[CourseBlueprint, lis
         source_briefs = await asyncio.gather(*(map_chunk(i, chunk) for i, chunk in enumerate(source_chunks, start=1)))
         source_payload = {"source_section_maps_in_original_order": [item.model_dump() if hasattr(item, "model_dump") else item for item in source_briefs]}
 
-    blueprint_prompt = """You are ZORVI Academy's principal curriculum architect. Design a complete, coherent, student-ready course from the provided source evidence.
+    blueprint_prompt = """You are ibrant Academy's principal curriculum architect. Design a complete, coherent, student-ready course from the provided source evidence.
 
 ARCHITECTURE CONTRACT:
 - Return 4–6 modules. Each module must contain 4–6 lessons. Prefer 5 modules with 4 lessons each for a broad technical subject; adjust within the allowed ranges to match the scope.
@@ -804,7 +804,7 @@ async def _generate_complete_lesson(course_title: str, module: CourseBlueprintMo
     }
 
     async with semaphore:
-        content_prompt = """You are ZORVI Academy's senior technical instructor. Write the complete teaching material for ONE student-ready lesson.
+        content_prompt = """You are ibrant Academy's senior technical instructor. Write the complete teaching material for ONE student-ready lesson.
 
 SOURCE FIDELITY:
 - Use the approved lesson blueprint and source evidence. Preserve supported facts, terminology, commands, and caveats.
@@ -896,7 +896,7 @@ REQUIRED STRUCTURE:
             + "\n".join(f"- {objective}" for objective in blueprint_lesson.learning_objectives)
         )
 
-        bundle_prompt = """You are ZORVI Academy's senior technical lesson-materials and assessment designer.
+        bundle_prompt = """You are ibrant Academy's senior technical lesson-materials and assessment designer.
 
 Return ONE complete structured JSON object containing code_language, code_example, exercise, practical_examples, practice_questions, and warnings. Do not write the lesson Markdown.
 

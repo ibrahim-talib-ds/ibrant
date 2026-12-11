@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Loader2, Package, CheckCircle2, XCircle, Trash2, Mail, Bell, User } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 import { cn } from "@/lib/design-system/cn";
 
@@ -32,10 +32,10 @@ export default function AdminOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
 
-  const loadOrders = async () => {
+  const loadOrders = useCallback(async () => {
     if (!token) return;
     try {
-      const res = await fetch(`${API_BASE}/admin/orders`, {
+      const res = await fetchWithAuth(`${API_BASE}/admin/orders`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -47,18 +47,18 @@ export default function AdminOrdersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     if (authLoading) return;
-    loadOrders();
-  }, [token, authLoading]);
+    void loadOrders();
+  }, [authLoading, loadOrders]);
 
   const handleMarkPaid = async (id: string) => {
     if (!token) return;
     setProcessingId(id);
     try {
-      const res = await fetch(`${API_BASE}/admin/orders/${id}/mark-paid`, {
+      const res = await fetchWithAuth(`${API_BASE}/admin/orders/${id}/mark-paid`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -77,7 +77,7 @@ export default function AdminOrdersPage() {
   const handleDelete = async (id: string) => {
     if (!token || !confirm("Delete this order? This cannot be undone.")) return;
     try {
-      const res = await fetch(`${API_BASE}/admin/orders/${id}`, {
+      const res = await fetchWithAuth(`${API_BASE}/admin/orders/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -90,7 +90,7 @@ export default function AdminOrdersPage() {
   const handleDeleteAll = async () => {
     if (!token || !confirm("Delete ALL orders? This will wipe the entire order history.")) return;
     try {
-      const res = await fetch(`${API_BASE}/admin/orders`, {
+      const res = await fetchWithAuth(`${API_BASE}/admin/orders`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });

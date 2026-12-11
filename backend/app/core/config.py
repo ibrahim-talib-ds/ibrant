@@ -1,4 +1,4 @@
-"""ZORVI — application settings loaded from ../.env."""
+"""ibrant application settings loaded from the project environment."""
 from functools import lru_cache
 from pathlib import Path
 
@@ -16,7 +16,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    PROJECT_NAME: str = "ZORVI"
+    PROJECT_NAME: str = "ibrant"
     PROJECT_TAGLINE: str = "Learn. Create. Launch."
     ENVIRONMENT: str = "development"
     LOG_LEVEL: str = "INFO"
@@ -29,10 +29,10 @@ class Settings(BaseSettings):
 
     SECRET_KEY: str
     ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 525600
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     REFRESH_TOKEN_EXPIRE_DAYS: int = 30
 
-    CORS_ORIGINS: str = "http://localhost:5174,http://127.0.0.1:5174"
+    CORS_ORIGINS: str = "https://ibrant.vercel.app,http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001,http://localhost:5174,http://127.0.0.1:5174"
     
     # OAuth Settings
     GOOGLE_CLIENT_ID: str | None = None

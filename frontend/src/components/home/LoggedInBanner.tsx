@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import Link from "next/link";
 import { LayoutDashboard, Shield } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -20,9 +22,9 @@ export function LoggedInBanner() {
     <div className="border-b border-white/5 bg-gradient-to-r from-[#7559E8]/10 via-bg-deep to-bg-deep">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-[#7559E8]/30 border border-[#7559E8]/40 flex items-center justify-center overflow-hidden flex-shrink-0">
+          <div className="relative w-8 h-8 rounded-full bg-[#7559E8]/30 border border-[#7559E8]/40 flex items-center justify-center overflow-hidden flex-shrink-0">
             {user.avatar_url ? (
-              <img src={user.avatar_url} alt={displayName} className="w-full h-full object-cover" />
+              <Image src={user.avatar_url} alt={displayName} fill sizes="32px" className="object-cover" />
             ) : (
               <span className="text-[10px] font-bold text-[#A78BFA]">{initials}</span>
             )}

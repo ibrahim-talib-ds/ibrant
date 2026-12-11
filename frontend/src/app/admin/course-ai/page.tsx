@@ -366,7 +366,7 @@ export default function AdminCourseAIImporterPage() {
         <button onClick={inputMode === "file" ? parseFile : parseDocument} disabled={busy || (inputMode === "file" ? !selectedFile : source.trim().length < 30)} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#7559E8] to-[#8B70FF] px-5 py-3 text-sm font-bold text-white disabled:opacity-50">
           {busy ? <Loader2 size={16} className="animate-spin" /> : <WandSparkles size={16} />}{busy ? "Building and quality-checking the full course..." : "Generate complete course with AI"}
         </button>
-        {busy && <div role="status" aria-live="polite" className="mt-4 rounded-xl border border-violet-400/20 bg-violet-400/[.06] p-4"><div className="flex items-center gap-3"><Loader2 size={17} className="animate-spin text-violet-300"/><p className="text-sm font-medium text-violet-100">{jobProgress || "Preparing your course..."}</p></div><p className="mt-2 text-xs text-[#9299AE]">ZORVI designs the full course blueprint, writes every lesson, repairs incomplete assessments and checks the curriculum before showing it for review. You can leave this page open while the saved generation job runs.</p></div>}
+        {busy && <div role="status" aria-live="polite" className="mt-4 rounded-xl border border-violet-400/20 bg-violet-400/[.06] p-4"><div className="flex items-center gap-3"><Loader2 size={17} className="animate-spin text-violet-300"/><p className="text-sm font-medium text-violet-100">{jobProgress || "Preparing your course..."}</p></div><p className="mt-2 text-xs text-[#9299AE]">ibrant designs the full course blueprint, writes every lesson, repairs incomplete assessments and checks the curriculum before showing it for review. You can leave this page open while the saved generation job runs.</p></div>}
       </section>
 
       {parsed && <section className="mt-6 space-y-5">
@@ -447,7 +447,7 @@ Write the complete lesson in Markdown..."/> : lesson.content_markdown ? <article
         </div>
 
         <div className="flex flex-col gap-3 rounded-2xl border border-violet-400/25 bg-[#111827] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div><div className="flex items-center gap-2 text-white"><BookOpen size={17} className="text-violet-300" /><h2 className="font-bold">4. Create a brand-new course</h2></div><p className="mt-1 text-sm text-[#9299AE]">No destination course required. ZORVI creates the course, modules and lessons together as a draft.</p></div>
+          <div><div className="flex items-center gap-2 text-white"><BookOpen size={17} className="text-violet-300" /><h2 className="font-bold">4. Create a brand-new course</h2></div><p className="mt-1 text-sm text-[#9299AE]">No destination course required. ibrant creates the course, modules and lessons together as a draft.</p></div>
           <button onClick={createCourse} disabled={saving || !technologies.length} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white disabled:opacity-50">{saving ? <Loader2 size={16} className="animate-spin" /> : <Layers3 size={16} />}{saving ? "Creating course..." : "Create complete course"}</button>
         </div>
       </section>}

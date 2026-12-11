@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
+
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import {
   ArrowLeft, Loader2, Plus, Edit3, Trash2, Eye, EyeOff, Save,
@@ -117,7 +119,7 @@ export default function AdminCourseEditPage() {
   const [collapsedModules, setCollapsedModules] = useState<Set<string>>(new Set());
   const [reordering, setReordering] = useState(false);
 
-  const loadCourse = async () => {
+  const loadCourse = useCallback(async () => {
     if (!token) return;
     setLoading(true);
     setError(null);
@@ -145,7 +147,7 @@ export default function AdminCourseEditPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token, courseId]);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -154,8 +156,8 @@ export default function AdminCourseEditPage() {
   }, [authLoading, isAuthenticated, router, courseId]);
 
   useEffect(() => {
-    if (token && courseId) loadCourse();
-  }, [token, courseId]);
+    if (token && courseId) void loadCourse();
+  }, [token, courseId, loadCourse]);
 
   useEffect(() => {
     if (!token) return;
@@ -577,12 +579,15 @@ export default function AdminCourseEditPage() {
 
             <div className="rounded-2xl border border-white/[0.09] bg-[#0B1020]/70 p-3">
               {coverImage ? (
-                <img
+                <Image
                   src={coverImage}
                   alt="Course cover"
+                  width={640}
+                  height={160}
+                  sizes="(min-width: 1024px) 380px, 100vw"
                   className="h-40 w-full rounded-xl object-cover"
                   onError={(e) => {
-                    (e.target as HTMLImageElement).style.display = "none";
+                    (e.currentTarget as HTMLImageElement).style.display = "none";
                   }}
                 />
               ) : (

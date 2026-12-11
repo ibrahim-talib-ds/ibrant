@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -438,13 +440,15 @@ export default function NewCoursePage() {
             {coverImage && (
               <div className="rounded-lg border border-white/10 bg-[#0B0F1D] p-4 mt-3">
                 <p className="text-xs text-[#7A8199] mb-2">Preview:</p>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={coverImage}
                   alt="Cover preview"
+                  width={320}
+                  height={128}
+                  unoptimized
                   className="max-w-xs max-h-32 object-contain rounded"
                   onError={(e) => {
-                    (e.target as HTMLImageElement).style.display = "none";
+                    e.currentTarget.style.opacity = "0";
                   }}
                 />
               </div>

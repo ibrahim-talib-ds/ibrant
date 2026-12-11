@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { X, Loader2, Check, GraduationCap, DollarSign } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 import { cn } from "@/lib/design-system/cn";
 
@@ -29,7 +29,7 @@ export function InstructorApplyModal({ open, onClose }: { open: boolean; onClose
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/instructor-applications`, {
+      const res = await fetchWithAuth(`${API_BASE}/instructor-applications`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

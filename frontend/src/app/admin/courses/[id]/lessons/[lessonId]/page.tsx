@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import {
   ArrowLeft, Loader2, Save, Check, Eye,
@@ -94,7 +94,7 @@ export default function LessonEditorPage() {
 
   const contentRef = useRef<HTMLTextAreaElement>(null);
 
-  const loadLesson = async () => {
+  const loadLesson = useCallback(async () => {
     if (!token) return;
     setLoading(true);
     try {
@@ -168,7 +168,7 @@ export default function LessonEditorPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token, courseId, lessonId]);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -177,8 +177,8 @@ export default function LessonEditorPage() {
   }, [authLoading, isAuthenticated, router, courseId, lessonId]);
 
   useEffect(() => {
-    if (token && courseId && lessonId) loadLesson();
-  }, [token, courseId, lessonId]);
+    if (token && courseId && lessonId) void loadLesson();
+  }, [token, courseId, lessonId, loadLesson]);
 
   // Insert markdown at cursor
   const insertMarkdown = (before: string, after: string = "") => {

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
-  ArrowRight, Target, Sparkles, Code2, Users, Globe, Heart,
-  BookOpen, Rocket, Award,
+  ArrowRight, Target, Sparkles, Code2, Users, Heart,
+  BookOpen, Rocket,
 } from "lucide-react";
 
 export const metadata = {

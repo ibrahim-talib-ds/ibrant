@@ -1748,7 +1748,7 @@ html.light .ih-glow-two { background: rgba(86,143,201,.10); }
   gap: 14px;
 }
 .ibrant-language-card, .ih-language-card {
-  display: flex; min-width: 0; min-height: 112px; align-items: center;
+  display: flex; min-width: 0; min-height: 124px; align-items: center;
   justify-content: center; flex-direction: column; gap: 10px; padding: 14px 10px;
   border: 1px solid var(--bg-border, rgba(255,255,255,.08)); border-radius: 13px;
   background: var(--bg-surface, rgba(255,255,255,.03)); color: var(--text-primary, #F8F8FC);
@@ -1776,6 +1776,17 @@ html.light .ih-glow-two { background: rgba(86,143,201,.10); }
 }
 @media (max-width: 640px) {
   .ibrant-language-grid, .ih-language-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .ibrant-language-card, .ih-language-card { min-height: 100px; }
+  .ibrant-language-card, .ih-language-card { min-height: 112px; }
   .ibrant-language-name, .ih-language-card > span:last-child { font-size: 12px; }
+}
+
+/* Give the Academy course/technology row more breathing room before the next section. */
+.ih-academy-section {
+  padding-bottom: 156px;
+}
+
+@media (max-width: 767px) {
+  .ih-academy-section {
+    padding-bottom: 112px;
+  }
 }

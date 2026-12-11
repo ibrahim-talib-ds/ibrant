@@ -10,8 +10,8 @@ class UserRegister(BaseModel):
 
 
 class UserLogin(BaseModel):
-    email: str
-    password: str
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
 
 
 class TokenPair(BaseModel):
@@ -22,7 +22,11 @@ class TokenPair(BaseModel):
 
 
 class RefreshRequest(BaseModel):
-    refresh_token: str = Field(min_length=10)
+    refresh_token: str = Field(min_length=10, max_length=4096)
+
+
+class OAuthExchangeRequest(BaseModel):
+    code: str = Field(min_length=32, max_length=128)
 
 
 class MessageResponse(BaseModel):

@@ -11,15 +11,22 @@ const publicApiBase = trimBase(process.env.NEXT_PUBLIC_API_BASE);
 // Optional server-only address for private container/service networking.
 const internalApiBase = trimBase(process.env.API_INTERNAL_BASE);
 
-const localServerBase = "http://127.0.0.1:8001/api/v1";
-const localClientBase = "http://localhost:8001/api/v1";
-const productionServerBase = "http://127.0.0.1:8000/api/v1";
-const productionClientBase = "/api/v1";
+const localServerBase = "http://127.0.0.1:8010/api/v1";
+const localClientBase = "http://localhost:8010/api/v1";
+// Public Render API is the production fallback when NEXT_PUBLIC_API_BASE is
+// not configured in the hosting environment. Keep the /api/v1 prefix here.
+const productionApiBase = "https://ibrant-api.onrender.com/api/v1";
 
-const serverBase = internalApiBase || publicApiBase || (isProduction ? productionServerBase : localServerBase);
-const clientBase = publicApiBase || (isProduction ? productionClientBase : localClientBase);
+const serverBase = internalApiBase || publicApiBase || (isProduction ? productionApiBase : localServerBase);
+const clientBase = publicApiBase || (isProduction ? productionApiBase : localClientBase);
 
 export const API_BASE = isServer ? serverBase : clientBase;
+
+// Public course catalog is read from the deployed database in local previews
+// and production. Authentication and student-specific requests still use API_BASE.
+export const PUBLIC_COURSES_API_BASE =
+  trimBase(process.env.NEXT_PUBLIC_COURSES_API_BASE) ||
+  "https://ibrant-api.onrender.com/api/v1";
 
 export class ApiError extends Error {
   constructor(

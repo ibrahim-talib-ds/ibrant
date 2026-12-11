@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 // app/account/saved/page.tsx - ibrant Saved Projects (v15, NEW PAGE)
 //
 // Shows the projects you hearted in the marketplace. Data lives in
@@ -153,12 +155,13 @@ export default function SavedProjectsPage() {
                 <div className="relative flex h-28 items-center justify-center overflow-hidden bg-gradient-to-br from-[#1B2347] to-[#10162E]">
                   <span className="font-display text-3xl font-extrabold text-[#A78BFA]/50">{initial}</span>
                   {s.cover && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <Image
                       src={s.cover}
                       alt={s.title}
-                      className="absolute inset-0 h-full w-full object-cover"
-                      onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                      fill
+                      sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 100vw"
+                      className="object-cover"
+                      onError={(e) => { e.currentTarget.style.opacity = "0"; }}
                     />
                   )}
                   {discount !== null && discount > 0 && (

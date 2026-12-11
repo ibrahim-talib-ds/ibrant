@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { AppShell } from "@/components/navigation/AppShell";
 import { Loader2 } from "lucide-react";
@@ -9,10 +9,11 @@ import { Loader2 } from "lucide-react";
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) router.replace("/login?return=/account");
-  }, [isLoading, isAuthenticated, router]);
+    if (!isLoading && !isAuthenticated) router.replace(`/login?return=${encodeURIComponent(pathname || "/account")}`);
+  }, [isLoading, isAuthenticated, pathname, router]);
 
   if (isLoading)
     return (

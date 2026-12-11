@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell, Loader2, CheckCircle2, ArrowRight, Trash2, Filter } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 
 interface Notification {
@@ -26,10 +26,10 @@ export default function NotificationsHistoryPage() {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const loadNotifications = async () => {
+  const loadNotifications = useCallback(async () => {
     if (!token) return;
     try {
-      const res = await fetch(`${API_BASE}/notifications`, {
+      const res = await fetchWithAuth(`${API_BASE}/notifications`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error("Unable to load notifications (" + res.status + ").");
@@ -41,19 +41,19 @@ export default function NotificationsHistoryPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     if (authLoading) return;
-    loadNotifications();
-  }, [token, authLoading]);
+    void loadNotifications();
+  }, [authLoading, loadNotifications]);
 
   const handleMarkAllRead = async () => {
     if (!token) return;
     setBusyId("all");
     setError(null);
     try {
-      const res = await fetch(API_BASE + "/notifications/mark-all-read", {
+      const res = await fetchWithAuth(API_BASE + "/notifications/mark-all-read", {
         method: "POST",
         headers: { Authorization: "Bearer " + token },
       });
@@ -72,7 +72,7 @@ export default function NotificationsHistoryPage() {
     setBusyId(id);
     setError(null);
     try {
-      const res = await fetch(API_BASE + "/notifications/" + id + "/read", {
+      const res = await fetchWithAuth(API_BASE + "/notifications/" + id + "/read", {
         method: "POST",
         headers: { Authorization: "Bearer " + token },
       });
@@ -90,7 +90,7 @@ export default function NotificationsHistoryPage() {
     setBusyId(id);
     setError(null);
     try {
-      const res = await fetch(API_BASE + "/notifications/" + id, {
+      const res = await fetchWithAuth(API_BASE + "/notifications/" + id, {
         method: "DELETE",
         headers: { Authorization: "Bearer " + token },
       });

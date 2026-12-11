@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Loader2, Mail, MessageSquare, RefreshCw, Send } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 
 type Message = {
@@ -23,12 +23,12 @@ export default function AccountMessagesPage() {
     if (!token) return;
     setError(null);
     try {
-      const response = await fetch(`${API_BASE}/messages`, { headers: { Authorization: `Bearer ${token}` } });
+      const response = await fetchWithAuth(`${API_BASE}/messages`, { headers: { Authorization: `Bearer ${token}` } });
       if (!response.ok) throw new Error(`Unable to load messages (${response.status}).`);
       const data = await response.json();
       setMessages(Array.isArray(data) ? data : []);
       const unread = (Array.isArray(data) ? data : []).filter((item: Message) => item.receiver_id === user?.id && !item.is_read);
-      await Promise.all(unread.map((item: Message) => fetch(`${API_BASE}/messages/${item.id}/read`, {
+      await Promise.all(unread.map((item: Message) => fetchWithAuth(`${API_BASE}/messages/${item.id}/read`, {
         method: "POST", headers: { Authorization: `Bearer ${token}` },
       })));
     } catch (err) {
@@ -55,7 +55,7 @@ export default function AccountMessagesPage() {
     if (!recipient || recipient === user?.id) return;
     setSending(message.id);
     try {
-      const response = await fetch(`${API_BASE}/messages`, {
+      const response = await fetchWithAuth(`${API_BASE}/messages`, {
         method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ receiver_id: recipient, subject: message.subject.startsWith("Re:") ? message.subject : `Re: ${message.subject}`, body }),
       });

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Mail, Calendar, Shield, Package, GraduationCap, CheckCircle2, Loader2, Settings } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 import { ProfileForm } from "./ProfileForm";
 import { Avatar } from "@/components/ui/Avatar";
@@ -49,11 +49,11 @@ export default function ProfilePage() {
     (async () => {
       try {
         const [userRes, statsRes] = await Promise.all([
-          fetch(`${API_BASE}/users/me`, {
+          fetchWithAuth(`${API_BASE}/users/me`, {
             headers: { Authorization: `Bearer ${token}` },
             cache: "no-store"
           }),
-          fetch(`${API_BASE}/users/me/stats`, {
+          fetchWithAuth(`${API_BASE}/users/me/stats`, {
             headers: { Authorization: `Bearer ${token}` },
             cache: "no-store"
           }),

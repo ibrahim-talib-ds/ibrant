@@ -5,7 +5,6 @@
 // role label, account dropdown. Real routes only: /account, /account/orders,
 // Back to Website (/), Sign Out (existing auth mechanism).
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Globe, LogOut, ShoppingBag, User } from "lucide-react";

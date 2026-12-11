@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, ExternalLink, Loader2, Mail, MessageSquare, Search, Send } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 
 interface Message {
@@ -35,7 +35,7 @@ export default function AdminMessagesPage() {
     (async () => {
       try {
         setError(null);
-        const res = await fetch(API_BASE + "/admin/messages", {
+        const res = await fetchWithAuth(API_BASE + "/admin/messages", {
           headers: { Authorization: "Bearer " + token },
         });
         if (!res.ok) throw new Error("Unable to load messages (" + res.status + ").");
@@ -56,7 +56,7 @@ export default function AdminMessagesPage() {
     setSendingReply(message.id);
     setReplyError(null);
     try {
-      const response = await fetch(`${API_BASE}/messages`, {
+      const response = await fetchWithAuth(`${API_BASE}/messages`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ receiver_id: message.sender_id, subject: message.subject.startsWith("Re:") ? message.subject : `Re: ${message.subject}`, body }),

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Info, Terminal, Shield, Star } from "lucide-react";
-import { CodeBlock } from "@/components/courses/CodeBlock";
 
 interface Props {
   longDescription: string;

@@ -3,7 +3,6 @@
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode,
 } from "react";
-import type { Locale } from "@/i18n/config";
 
 import en from "@/i18n/en.json";
 import sw from "@/i18n/sw.json";

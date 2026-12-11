@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, Check, X, Download, Clock, CreditCard } from "lucide-react";
-import { useAuth } from "@/lib/auth/AuthContext";
+import { fetchWithAuth, useAuth } from "@/lib/auth/AuthContext";
 import { API_BASE } from "@/lib/api/client";
 import { cn } from "@/lib/design-system/cn";
 
@@ -46,7 +46,7 @@ export function BuyButton({ productId, packages }: Props) {
     }
     (async () => {
       try {
-        const res = await fetch(`${API_BASE}/orders`, {
+        const res = await fetchWithAuth(`${API_BASE}/orders`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.ok) {
@@ -90,7 +90,7 @@ export function BuyButton({ productId, packages }: Props) {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/orders`, {
+      const res = await fetchWithAuth(`${API_BASE}/orders`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -117,7 +117,7 @@ export function BuyButton({ productId, packages }: Props) {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/orders/${orderId}/submit-payment`, {
+      const res = await fetchWithAuth(`${API_BASE}/orders/${orderId}/submit-payment`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

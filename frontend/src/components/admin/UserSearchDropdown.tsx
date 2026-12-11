@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { useEffect, useState, useRef } from "react";
 import { Search, X, User as UserIcon, Check, Loader2 } from "lucide-react";
 import { fetchWithAuth } from "@/lib/auth/AuthContext";
@@ -77,7 +79,7 @@ export function UserSearchDropdown({ selectedIds, onSelectionChange }: Props) {
         console.error(e);
       }
     })();
-  }, []);
+  }, [selectedIds]);
 
   const toggleUser = (user: User) => {
     const isSelected = selectedIds.includes(user.id);
@@ -175,12 +177,14 @@ export function UserSearchDropdown({ selectedIds, onSelectionChange }: Props) {
                     isSelected ? "bg-[#7559E8]/10" : ""
                   }`}
                 >
-                  <div className="w-8 h-8 rounded-full bg-[#7559E8]/20 border border-[#7559E8]/30 flex items-center justify-center overflow-hidden shrink-0">
+                  <div className="relative w-8 h-8 rounded-full bg-[#7559E8]/20 border border-[#7559E8]/30 flex items-center justify-center overflow-hidden shrink-0">
                     {u.avatar_url ? (
-                      <img
-                        src={`${u.avatar_url}`}
+                      <Image
+                        src={u.avatar_url}
                         alt=""
-                        className="w-full h-full object-cover"
+                        fill
+                        sizes="32px"
+                        className="object-cover"
                       />
                     ) : (
                       <UserIcon size={14} className="text-[#A78BFA]" />

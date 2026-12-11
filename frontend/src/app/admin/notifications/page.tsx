@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Bell, Loader2, Send, Trash2, Filter, Users, User } from "lucide-react";
 import { UserSearchDropdown } from "@/components/admin/UserSearchDropdown";
 import { useAuth, fetchWithAuth } from "@/lib/auth/AuthContext";
@@ -37,7 +37,7 @@ export default function AdminNotificationsPage() {
   const [sending, setSending] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
 
-  const loadNotifications = async () => {
+  const loadNotifications = useCallback(async () => {
     if (!token) return;
     setLoading(true);
     try {
@@ -53,11 +53,11 @@ export default function AdminNotificationsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token, filterUser]);
 
   useEffect(() => {
-    loadNotifications();
-  }, [token, filterUser]);
+    void loadNotifications();
+  }, [loadNotifications]);
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();

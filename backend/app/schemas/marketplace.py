@@ -82,6 +82,7 @@ class ProductListItem(BaseModel):
     creator_id: uuid.UUID | None = None
     creator_name: str | None = None
     creator_avatar_url: str | None = None
+    category_id: uuid.UUID | None = None
     is_free: bool = False
     external_download_url: str | None = None
 

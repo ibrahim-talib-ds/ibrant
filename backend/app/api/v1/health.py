@@ -1,4 +1,4 @@
-"""ZORVI — health check endpoint. Proves DB connectivity on every request."""
+"""ibrant health check endpoint. Proves DB connectivity on every request."""
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, status

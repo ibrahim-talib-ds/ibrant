@@ -125,6 +125,8 @@ async def test_public_browse_shows_only_published(client, admin_token):
     slugs = [p["slug"] for p in r.json()]
     assert pub["slug"] in slugs
     assert draft["slug"] not in slugs
+    published_item = next(item for item in r.json() if item["slug"] == pub["slug"])
+    assert "category_id" in published_item
 
 
 @pytest.mark.asyncio(loop_scope="session")

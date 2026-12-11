@@ -1,5 +1,8 @@
 """ZORVI — pytest fixtures."""
+import os
 import uuid
+
+os.environ["ENVIRONMENT"] = "test"
 
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Loader2, Plus, ArrowLeft, Edit3, Trash2, Eye,
+  Loader2, Plus, ArrowLeft, Edit3, Eye,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { fetchWithAuth } from "@/lib/auth/AuthContext";
