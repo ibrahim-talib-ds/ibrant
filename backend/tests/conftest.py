@@ -1,4 +1,4 @@
-"""ZORVI — pytest fixtures."""
+"""IBRANT pytest fixtures."""
 import uuid
 
 import pytest_asyncio
