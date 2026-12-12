@@ -1,13 +1,13 @@
-# Deployment
+# IBRANT Deployment
 
-ZORVI/ibrant uses a separate Next.js frontend and FastAPI backend. Deploy the API first, apply database migrations, then build the frontend with the public API URL. The repository's `docker-compose.yml` is intentionally empty; local PostgreSQL currently runs natively.
+IBRANT uses a separate Next.js frontend and FastAPI backend. Deploy the API first, apply database migrations, then build the frontend with the public API URL. The repository's `docker-compose.yml` is intentionally empty; local PostgreSQL currently runs natively.
 
 ## Backend
 
 Build from the `backend/` context:
 
 ```sh
-docker build -t zorvi-api ./backend
+docker build -t ibrant-api ./backend
 ```
 
 Configure the backend environment on the hosting platform. Required settings include `DATABASE_URL`, `DATABASE_URL_SYNC`, and a strong `SECRET_KEY`. Set `FRONTEND_URL` and `CORS_ORIGINS` to the deployed frontend origin(s). AI build uses server-only `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL`, and `AI_REQUEST_TIMEOUT_SECONDS`; the Groq starting configuration is documented in `backend/AI_BUILD_SETUP.md`.
@@ -23,7 +23,7 @@ The frontend image uses Next.js standalone output. Build it with the publicly re
 ```sh
 docker build \
   --build-arg NEXT_PUBLIC_API_BASE=https://api.example.com/api/v1 \
-  -t zorvi-web ./frontend
+  -t ibrant-web ./frontend
 ```
 
 Replace the example URL with the deployed API URL. `NEXT_PUBLIC_API_BASE` is compiled into the browser bundle, so changing it only at container runtime does not change the already-built client bundle. Optionally set server-only `API_INTERNAL_BASE` at runtime to an internal API address (for example `http://api:8000/api/v1`) when the frontend server and API share a private network.
