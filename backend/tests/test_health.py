@@ -1,4 +1,4 @@
-"""ZORVI — health endpoint tests (real DB round-trip, session loop)."""
+"""IBRANT health endpoint tests (real DB round-trip, session loop)."""
 import pytest
 
 
@@ -9,7 +9,7 @@ async def test_health_ok(client):
     data = r.json()
     assert data["status"] == "ok"
     assert data["database"] == "connected"
-    assert data["service"] == "ZORVI"
+    assert data["service"] == "IBRANT"
     assert "PostgreSQL" in data["db_version"]
 
 
