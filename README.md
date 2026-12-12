@@ -1,186 +1,134 @@
-A technology learning and digital marketplace platform.
+# IBRANT
 
-ZORVI is a technology education and digital marketplace platform designed to help people move from learning programming to building and launching real-world software projects.
+**Learn. Create. Launch.**
 
-The platform combines practical technology education with a marketplace where developers can discover digital products, explore demonstrations, and access complete project resources.
+IBRANT is a technology education and digital marketplace platform built to connect practical learning with real software projects. It brings structured programming education and digital products together in one place.
 
-Instead of focusing only on theoretical lessons, ZORVI aims to connect learning with practical implementation.
+- Explore practical technology courses and learning resources.
+- Learn through project-oriented material.
+- Discover digital products, descriptions, and demonstrations.
+- Access purchased digital resources through protected download flows.
+- Manage accounts, products, and orders through platform functionality.
 
-Learn. Create. Launch.
-- Structured learning experiences.
-- Practical programming lessons.
-- Project-based learning.
-- A foundation for developing real-world technical skills.
-- Browse and discover digital products.
-- Explore project descriptions and demonstrations.
-- Different product packages and licensing options.
-- Access digital resources after purchase.
-- User registration and authentication.
-- Secure login and account management.
-- Protected user-specific functionality.
-- Digital product ordering.
-- Order management.
-- Secure download access.
-- Time-limited download links and token protection.
-- Administrative functionality.
-- Marketplace and product management.
-- Order management.
-- User and platform operations.
-ZORVI is built using a modern web architecture.
-Layer	Technology
-Frontend	Next.js 15
-UI Library	React 19
-Language	TypeScript
-Styling	Tailwind CSS
-Animation	Motion
-Icons	Lucide React
-Backend	Python, FastAPI
-Database	PostgreSQL
-ORM	SQLAlchemy
-Database Migrations	Alembic
-Data Validation	Pydantic
-Authentication	JWT
-Password Security	Argon2id
-API Server	Uvicorn
-The platform uses a separated frontend and backend architecture.
+## Platform architecture
+
+IBRANT uses a separated frontend and backend architecture.
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js 15, React 19, TypeScript |
+| Styling and UI | Tailwind CSS, Motion, Lucide React |
+| Backend | Python, FastAPI, Uvicorn |
+| Database | PostgreSQL |
+| ORM and migrations | SQLAlchemy, Alembic |
+| Validation | Pydantic |
+| Authentication | JWT, Argon2id |
+
+```text
+IBRANT
+  |
+  +-- Frontend: Next.js, React, TypeScript
+  |
+  +-- Backend: FastAPI, Python
+          |
+          +-- SQLAlchemy / Alembic
+          |
+          +-- PostgreSQL
 ```
-                    ZORVI PLATFORM
-                          |
-             +------------+------------+
-             |                         |
-        FRONTEND                    BACKEND
-             |                         |
-       Next.js 15                  FastAPI
-       React 19                       |
-       TypeScript              Business Logic
-       Tailwind CSS                   |
-             |                  SQLAlchemy
-             |                         |
-             +---------- API ----------+
-                                       |
-                                  PostgreSQL
-```
-Security is an important part of the platform's backend design.
 
-Implemented security mechanisms include:
-- Argon2id password hashing.
-- JWT-based authentication.
-- Access and refresh token handling.
-- Refresh-token rotation and revocation.
-- Protected API endpoints.
-- Expiring digital download tokens.
-- Single-use download access.
-- File path traversal protection.
+## Repository structure
+
+```text
+ibrant/
+├── backend/             # FastAPI application and backend services
+├── frontend/            # Next.js web application
+├── course-content/      # Course learning content
+├── documentation/       # Project documentation
+├── scripts/             # Development and maintenance scripts
+├── tools/               # Project utilities
+├── DEPLOYMENT.md        # Deployment instructions
+├── docker-compose.yml   # Reserved for future local services
+└── README.md
 ```
-zorvi/
-│
-├── frontend/
-│   ├── app/
-│   ├── components/
-│   ├── public/
-│   ├── package.json
-│   └── next.config.ts
-│
-├── backend/
-│   ├── app/
-│   │   ├── main.py
-│   │   ├── routers/
-│   │   ├── models/
-│   │   ├── schemas/
-│   │   └── ...
-│   ├── requirements.txt
-│   └── ...
-│
-├── README.md
-└── .gitignore
-```
-Note: The structure above illustrates the main application areas. Actual backend subdirectories and configuration files may vary.
-Install the following before running the project:
-- Node.js
+
+This is a high-level overview; individual modules may evolve as the platform develops.
+
+## Getting started
+
+### Requirements
+
+- Node.js (use the version supported by the frontend project)
 - Python 3.12+
 - PostgreSQL
 - Git
-```
-git clone https://github.com/ibrahim-talib-ds/zorvi.git
 
-cd zorvi
+### Clone the repository
+
+```bash
+git clone https://github.com/ibrahim-talib-ds/ibrant.git
+cd ibrant
 ```
-Open a terminal:
-```
+
+### Backend
+
+```bash
 cd backend
-```
-Create a virtual environment:
-```
 python -m venv .venv
-```
-Activate it on Linux or macOS:
-```
 source .venv/bin/activate
-```
-Install dependencies:
-```
 pip install -r requirements.txt
 ```
-Configure your environment variables using the provided example environment file, and make sure PostgreSQL is running with the correct database credentials.
 
-Start the API:
-```
+Configure the backend environment using the project's environment example. Set the database connection and required application secrets before starting the API.
+
+```bash
 uvicorn app.main:app --reload
 ```
-The API will normally be available at:
-```
-http://127.0.0.1:8000
-```
-Interactive API documentation:
-```
-http://127.0.0.1:8000/docs
-```
-Open another terminal:
-```
+
+The API normally runs at `http://127.0.0.1:8000`. Interactive API documentation is available at `http://127.0.0.1:8000/docs`.
+
+### Frontend
+
+In a second terminal:
+
+```bash
 cd frontend
-```
-Install dependencies:
-```
 npm install
-```
-Start the development server:
-```
 npm run dev
 ```
-Open:
-```
-http://localhost:3000
-```
-ZORVI is actively developed, with a focus on:
-- Maintainable application architecture.
-- Secure backend operations.
-- Responsive user interfaces.
-- Reliable database operations.
-- Practical end-to-end workflows.
-- Continuous testing and improvements.
-The goal of ZORVI is to make technology education more practical and accessible while creating opportunities for developers to build, demonstrate, and sell real software products.
 
-ZORVI brings three important ideas together:
-1. Learn — Develop practical technical knowledge.
-2. Create — Build real applications and digital products.
-3. Launch — Turn completed projects into useful products and opportunities.
-Detail	Information
-Project	ZORVI
-Category	Technology Education & Digital Marketplace
-Frontend	Next.js
-Backend	FastAPI
-Database	PostgreSQL
-Repository	[GitHub](https://github.com/ibrahim-talib-ds/zorvi)
-Live Preview	[ibrant.vercel.app](https://ibrant.vercel.app)
-Status	Active Development
-Ibrahim Talib
+The development server normally runs at `http://localhost:3000`. Configure the frontend API URL using the frontend environment example when connecting it to the backend.
 
-Software Developer | Data Science
-
-Interested in building practical software products, data-driven solutions, and technology platforms.
-<p align="center">   <strong>ZORVI</strong><br/>   Learn. Create. Launch. </p>
-
-<p align="center">   Built with passion for technology and innovation. </p>change from zorvi to ibrant
 ## Deployment
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for Docker build configuration, API URL setup, migrations, and persistent upload storage.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the current Docker build process, environment configuration, database migrations, and persistent file-storage requirements.
+
+## Security
+
+The backend includes security-oriented mechanisms such as:
+
+- Argon2id password hashing.
+- JWT-based authentication and token handling.
+- Protected API endpoints.
+- Expiring, token-protected download access.
+- File path traversal protection.
+
+Keep environment files, API keys, database credentials, and signing secrets out of version control.
+
+## Development focus
+
+IBRANT is under active development. Current engineering priorities include maintainable architecture, secure backend operations, responsive interfaces, reliable database workflows, and practical end-to-end learning experiences.
+
+## Project information
+
+- **Project:** IBRANT
+- **Category:** Technology Education and Digital Marketplace
+- **Repository:** [ibrahim-talib-ds/ibrant](https://github.com/ibrahim-talib-ds/ibrant)
+- **Live preview:** [ibrant.vercel.app](https://ibrant.vercel.app)
+- **Status:** Active development
+
+---
+
+**Ibrahim Talib**  
+Software Developer | Data Science
+
+*Learn. Create. Launch.*
