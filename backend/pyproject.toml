@@ -1,7 +1,7 @@
 [project]
-name = "zorvi-backend"
+name = "ibrant-backend"
 version = "0.1.0"
-description = "ZORVI — Learn. Create. Launch. Backend service."
+description = "IBRANT — Learn. Create. Launch. Backend service."
 authors = [{ name = "Ibrahim Talib" }]
 requires-python = ">=3.12"
 
