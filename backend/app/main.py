@@ -57,7 +57,7 @@ async def lifespan(_app: FastAPI):
             try:
                 await ai_build.dispatch_due_build_tasks()
             except Exception:
-                logger.exception("ibrant build queue polling failed; it will retry")
+                logger.exception("IBRANT build queue polling failed; it will retry")
             await asyncio.sleep(15)
 
     dispatcher = asyncio.create_task(queue_poller())
@@ -70,7 +70,7 @@ async def lifespan(_app: FastAPI):
             pass
 
 
-app = FastAPI(title="Zorvi API", lifespan=lifespan)
+app = FastAPI(title="IBRANT API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -115,6 +115,7 @@ app.include_router(admin_users.router, prefix="/api/v1", tags=["admin:users"])
 app.include_router(admin_messages.router, prefix="/api/v1", tags=["admin:messages"])
 app.include_router(admin_exercise_submissions.router, prefix="/api/v1", tags=["admin:exercise-submissions"])
 
+
 @app.get("/")
 async def root():
-    return {"message": "ZORVI API", "docs": "/docs"}
+    return {"message": "IBRANT API", "docs": "/docs"}
